@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pocket groove builder</title>
-<meta name="claude:search" content="A mobile-first groovebox and step sequencer that plays in the browser. Program six drum tracks, a bass and a chord synth, then bend the feel with four groove channels (templates, shuffle, slide, humanize) in the style of Reason's ReGroove mixer. Includes synthesised and recorded kits, basses and keys, delay, reverb, chorus and a mixer. Cobalt blue hardware look with a dark timing display. Also: drum machine, beat maker.">
+<meta name="claude:search" content="A mobile-first groovebox and step sequencer that plays in the browser. Program six drum tracks, a bass and a chord synth, then bend the feel with four groove channels (templates, shuffle, slide, humanize) in the style of Reason's ReGroove mixer. Includes synthesised and sampled kits, basses and keys, delay, reverb, chorus and a mixer. Cobalt blue hardware look with a dark timing display. Also: drum machine, beat maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap">
 <style>
@@ -156,11 +156,11 @@ const DR=[["dusty-kick", "kick", "Dusty 70s", 2, 2],
 ["sdbkit-perc", "perc", "Electronic 5 FM percussion", 1, 0],
 ["vcsl-group", "clap", "Room group clap", 3, 0],
 ["vcsl-solo", "clap", "Room solo clap", 2, 1],
-["jazz-conga", "perc", "Conga (recorded)", 2, 2],
-["jazz-bongo", "perc", "Bongo (recorded)", 2, 2],
-["jazz-cowbell", "perc", "Cowbell (recorded)", 2, 2],
-["jazz-shaker", "perc", "Shaker (recorded)", 2, 0],
-["jazz-tamb", "perc", "Tambourine (recorded)", 2, 0]];
+["jazz-conga", "perc", "Conga (sampled)", 2, 2],
+["jazz-bongo", "perc", "Bongo (sampled)", 2, 2],
+["jazz-cowbell", "perc", "Cowbell (sampled)", 2, 2],
+["jazz-shaker", "perc", "Shaker (sampled)", 2, 0],
+["jazz-tamb", "perc", "Tambourine (sampled)", 2, 0]];
 const TN=[["swagbass", "Old flatwound bass", [27.12, 33.16, 39.13, 45.09, 51.07, 57.07], 2.4],
 ["upright", "Upright bass", [26.8, 33, 39.11, 44.7, 50.91, 56.92], 2],
 ["rhodes", "Rhodes", [40.07, 45, 50, 55, 59, 65, 71, 76, 81], 0.6],
@@ -170,11 +170,11 @@ const TN=[["swagbass", "Old flatwound bass", [27.12, 33.16, 39.13, 45.09, 51.07,
 ["marimba", "Marimba", [48.07, 55, 59, 65, 72, 79, 83, 89], 1.5],
 ["kalimba", "Kalimba", [51.36, 58.55, 65.4, 72.91, 78.77], 2]];
 // One drum engine: pitched body + filtered noise + metallic noise.
-const DP={wave:O('Body wave',['Sine','Triangle','Square']),tune:N('Tune',30,2000,60,hz,1),body:N('Body',0,1,1),dec:N('Body decay',.02,2,.3,sec,1),bend:N('Pitch bend',0,1,.4),btime:N('Bend time',.004,.2,.03,sec,1),two:N('Second tone',0,1,0),ratio:N('Second ratio',1,3,1.5,v=>v.toFixed(2)+'×'),noise:N('Noise',0,1,0),nt:O('Noise filter',['Highpass','Bandpass']),nf:N('Noise tone',200,12000,3000,hz,1),nd:N('Noise decay',.01,1.5,.1,sec,1),burst:O('Clap burst',['Off','On']),metal:N('Metal',0,1,0),mp:N('Metal pitch',.5,2,1,v=>v.toFixed(2)+'×'),vary:VARY,smp:O('Recording',['None',...DR.map(x=>x[2])]),sl:N('Recording level',0,1,1),st:N('Recording pitch',-12,12,0,v=>sgn(v,' st')),sd:N('Recording decay',.03,3,3,v=>v>2.9?'Full':sec(v),1),sc:N('Recording tone',300,18000,18000,hz,1)};
+const DP={wave:O('Body wave',['Sine','Triangle','Square']),tune:N('Tune',30,2000,60,hz,1),body:N('Body',0,1,1),dec:N('Body decay',.02,2,.3,sec,1),bend:N('Pitch bend',0,1,.4),btime:N('Bend time',.004,.2,.03,sec,1),two:N('Second tone',0,1,0),ratio:N('Second ratio',1,3,1.5,v=>v.toFixed(2)+'×'),noise:N('Noise',0,1,0),nt:O('Noise filter',['Highpass','Bandpass']),nf:N('Noise tone',200,12000,3000,hz,1),nd:N('Noise decay',.01,1.5,.1,sec,1),burst:O('Clap burst',['Off','On']),metal:N('Metal',0,1,0),mp:N('Metal pitch',.5,2,1,v=>v.toFixed(2)+'×'),vary:VARY,smp:O('Sample',['None',...DR.map(x=>x[2])]),sl:N('Sample level',0,1,1),st:N('Sample pitch',-12,12,0,v=>sgn(v,' st')),sd:N('Sample decay',.03,3,3,v=>v>2.9?'Full':sec(v),1),sc:N('Sample tone',300,18000,18000,hz,1)};
 const WV=['Sine','Triangle','Saw','Square','Pulse','Organ','Tine','Vocal'], WT=['sine','triangle','sawtooth','square'];
 // Harmonic levels for the extra waves (index 4 up). Vocal is a buzz with peaks at "ah" formants.
 const HARM=[Array.from({length:48},(_,i)=>Math.sin((i+1)*Math.PI*.22)/(i+1)),[1,.8,.55,.5,0,.3,0,.28,0,.1],[1,.32,.05,.16,.02,.07,0,.03],Array.from({length:32},(_,i)=>{const f=(i+1)*200;return[[650,130,1],[1100,160,.6],[2600,260,.3]].reduce((a,[c,w,l])=>a+l*Math.exp(-(((f-c)/w)**2)/2),.35/(i+1))})];
-const SP={w1:O('Osc 1',WV,2),w2:O('Osc 2',WV,2),semi:N('Osc 2 pitch',-24,24,0,v=>sgn(v,' st')),det:N('Detune',0,50,8,v=>Math.round(v)+' ct'),mix:N('Osc 2 level',0,1,.5),fm:N('FM amount',0,1,0),sub:N('Sub',0,1,0),nz:N('Noise',0,1,0),ft:O('Filter',['Lowpass','Bandpass','Highpass']),cut:N('Cutoff',60,14000,1200,hz,1),res:N('Resonance',0,1,.15),env:N('Filter envelope',-1,1,.4,v=>sgn(v*100,'%')),fa:N('Filter attack',.001,2,.002,sec,1),fd:N('Filter decay',.02,3,.25,sec,1),fs:N('Filter sustain',0,1,.2),a:N('Attack',.001,2,.004,sec,1),d:N('Decay',.02,3,.3,sec,1),s:N('Sustain',0,1,.6),r:N('Release',.01,4,.12,sec,1),lr:N('LFO rate',.1,12,4,v=>v.toFixed(1)+' Hz',1),lf:N('LFO to filter',0,1,0),lp:N('LFO to pitch',0,1,0),gl:N('Glide',0,.3,0,sec),oct:N('Octave',-2,2,0,v=>sgn(v)),wide:N('Stereo width',0,1,0),vary:VARY,o1:N('Osc 1 level',0,1,1),smp:O('Recording',['None',...TN.map(x=>x[1])]),sl:N('Recording level',0,1,1)};
+const SP={w1:O('Osc 1',WV,2),w2:O('Osc 2',WV,2),semi:N('Osc 2 pitch',-24,24,0,v=>sgn(v,' st')),det:N('Detune',0,50,8,v=>Math.round(v)+' ct'),mix:N('Osc 2 level',0,1,.5),fm:N('FM amount',0,1,0),sub:N('Sub',0,1,0),nz:N('Noise',0,1,0),ft:O('Filter',['Lowpass','Bandpass','Highpass']),cut:N('Cutoff',60,14000,1200,hz,1),res:N('Resonance',0,1,.15),env:N('Filter envelope',-1,1,.4,v=>sgn(v*100,'%')),fa:N('Filter attack',.001,2,.002,sec,1),fd:N('Filter decay',.02,3,.25,sec,1),fs:N('Filter sustain',0,1,.2),a:N('Attack',.001,2,.004,sec,1),d:N('Decay',.02,3,.3,sec,1),s:N('Sustain',0,1,.6),r:N('Release',.01,4,.12,sec,1),lr:N('LFO rate',.1,12,4,v=>v.toFixed(1)+' Hz',1),lf:N('LFO to filter',0,1,0),lp:N('LFO to pitch',0,1,0),gl:N('Glide',0,.3,0,sec),oct:N('Octave',-2,2,0,v=>sgn(v)),wide:N('Stereo width',0,1,0),vary:VARY,o1:N('Osc 1 level',0,1,1),smp:O('Sample',['None',...TN.map(x=>x[1])]),sl:N('Sample level',0,1,1)};
 for(const k of['semi','oct'])SP[k].int=1;DP.st.int=1;
 const PRE={
 kick:{'Deep 808':{tune:46,dec:1,bend:.35,btime:.025},'Dusty':{tune:58,dec:.28,bend:.45,noise:.12,nf:1800,nt:1,nd:.03,wave:1},'Club':{tune:52,dec:.36,bend:.7,btime:.02,noise:.08,nf:5000,nd:.01},'Tight':{tune:64,dec:.16,bend:.6,btime:.015,noise:.1,nf:3500,nd:.012},'Boomer':{tune:40,dec:1.6,bend:.5,btime:.045},'Knock':{wave:1,tune:76,dec:.2,bend:.3,noise:.2,nt:1,nf:1200,nd:.03}},
@@ -190,7 +190,7 @@ DR.forEach((x,i)=>PRE[x[1]][x[2]]={smp:i+1,body:0,sl:RL[x[1]]});
 const REC={o1:0,mix:0,a:.001,d:3,s:1,r:.12,env:0,cut:14000,res:0};
 for(const[c,n,p]of[['bass',1,{r:.07,cut:4500,env:.08,fd:.3}],['bass',2,{r:.09}],['keys',3,{r:.2,cut:5200,env:.12,fd:.5,lr:4.5,lf:.02}],['keys',4,{r:.12,cut:6500,env:.1,fd:.4}],['keys',5,{r:.18}],['keys',6,{r:.7,lr:5,lf:.03}],['keys',7,{r:.4}],['keys',8,{r:.6}]])PRE[c][TN[n-1][1]]={...REC,smp:n,...p};
 // Whole kits: patch names for kick, snare, clap, hat, open, perc.
-const KITS={'Beaty synth':['Dusty','Backbeat','Studio clap','Closed 808','Open 808','Conga'],'Dusty 70s':['Dusty 70s','Dusty 70s','Room group clap','Dusty 70s','Dusty 70s','Dusty 70s side stick'],'Lo-fi jazz':['Lo-fi jazz','Lo-fi jazz','Room solo clap','Lo-fi jazz','Lo-fi jazz','Conga (recorded)']};
+const KITS={'Beaty synth':['Dusty','Backbeat','Studio clap','Closed 808','Open 808','Conga'],'Dusty 70s':['Dusty 70s','Dusty 70s','Room group clap','Dusty 70s','Dusty 70s','Dusty 70s side stick'],'Lo-fi jazz':['Lo-fi jazz','Lo-fi jazz','Room solo clap','Lo-fi jazz','Lo-fi jazz','Conga (sampled)']};
 [['rimshot'],['cowbell'],['8-bit blip'],['claves'],['FM percussion']].forEach(([q],i)=>{const n='Electronic '+(i+1);KITS[n]=[n,n,n,n,n,n+' '+q]});
 const findP=(k,n)=>[TR[k][1],'snare'].find(c=>PRE[c][n]);
 const kind=k=>k<6?'drum':'syn', PSPEC=k=>k<6?DP:SP;
@@ -229,7 +229,7 @@ function fix(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.tracks)||!Array.isArray(o.pats))throw Error('not a groove');
   d.name=str(o.name,d.name);d.bpm=Math.round(num(o.bpm,50,200,96));d.cur=Math.round(num(o.cur,0,3,0));d.root=Math.round(num(o.root,0,11,9));
   if(Object.hasOwn(SCALES,o.scale))d.scale=o.scale;
-  d.tracks.forEach((t,k)=>{const s=o.tracks[k]||{};if(s.patch)t.patch={name:str(s.patch.name,'Patch'),...(s.patch.cat==='user'||Object.hasOwn(PRE,s.patch.cat)?{cat:s.patch.cat}:{}),p:full(PSPEC(k),older(k,s.patch))};t.vol=num(s.vol,0,1,t.vol);t.pan=num(s.pan,-1,1,0);t.mute=!!s.mute;t.solo=!!s.solo;t.g=Math.round(num(s.g,-1,3,0));t.fx=full(CP,s.fx||{})});
+  d.tracks.forEach((t,k)=>{const s=o.tracks[k]||{};if(s.patch)t.patch={name:str(s.patch.name,'Patch').replace(' (recorded)',' (sampled)'),...(s.patch.cat==='user'||Object.hasOwn(PRE,s.patch.cat)?{cat:s.patch.cat}:{}),p:full(PSPEC(k),older(k,s.patch))};t.vol=num(s.vol,0,1,t.vol);t.pan=num(s.pan,-1,1,0);t.mute=!!s.mute;t.solo=!!s.solo;t.g=Math.round(num(s.g,-1,3,0));t.fx=full(CP,s.fx||{})});
   d.pats.forEach((p,i)=>{const s=o.pats[i]||{};p.bars=[1,2,4].includes(s.bars)?s.bars:1;p.s.forEach((r,k)=>{const a=s.s?.[k]||[];for(let j=0;j<64;j++){const x=a[j];if(!x)continue;r[j]={v:num(x.v,.05,1,.8)};if(k>5){r[j].n=(Array.isArray(x.n)?x.n:[0]).slice(0,5).map(n=>Math.round(num(n,-14,28,0)));r[j].l=num(x.l,1,16,1)}}})});
   d.grooves.forEach((g,i)=>{const s=o.grooves?.[i]||{};Object.assign(g,full(GP,s));if(Object.hasOwn(TPL,s.tpl))g.tpl=s.tpl});
   d.fx=full(XP,o.fx||{});return d;
@@ -301,7 +301,7 @@ function fetchSound(f){
     const b=await offc.decodeAudioData(await r.arrayBuffer()),a=b.getChannelData(0);let m=0,i=0;for(const v of a)m=Math.max(m,Math.abs(v));while(i<a.length&&Math.abs(a[i])<m*.03)i++;
     // MP3 padding differs between browsers, so play from the real onset or the timing would drift
     e.on=Math.max(0,i/b.sampleRate-.001);e.b=b;
-  }catch{setTimeout(()=>delete bank[f],8000);if(Date.now()-failAt>8000)say(location.protocol==='file:'?'Recorded sounds need the page to be hosted, not opened as a file':'Some recorded sounds did not load. Check your connection.');failAt=Date.now()}})();
+  }catch{setTimeout(()=>delete bank[f],8000);if(Date.now()-failAt>8000)say(location.protocol==='file:'?'Samples need the page to be hosted, not opened as a file':'Some samples did not load. Check your connection.');failAt=Date.now()}})();
 }
 const prep=k=>Promise.all((k===undefined?S.tracks.map((_,i)=>i):[k]).flatMap(i=>filesFor(i,S.tracks[i].patch.p)).filter(f=>!bank[f]?.b).map(fetchSound));
 
@@ -491,11 +491,11 @@ Groove(){const g=S.grooves[ui.g];return`<div class="row">${[0,1,2,3].map(i=>btn(
   <h2>How groove ${ui.g+1} acts</h2><div class="ctl">${ctls('g-',GP,g,['tm','ve','le','rn'])}</div>`},
 Sound(){const k=ui.k,t=S.tracks[k],c=TR[k][1],own=Object.keys(userP).filter(n=>(userP[n].kind==='drum')===(k<6)),o=(v,n)=>`<option value="${esc(v)}"${n===t.patch.name?' selected':''}>${esc(n)}</option>`;
   const cats=k<6?[c,...TR.slice(0,6).map(x=>x[1]).filter(x=>x!==c)]:[c,k===6?'keys':'bass'],lab={kick:'Kicks',snare:'Snares',clap:'Claps',hat:'Hats',open:'Open hats',perc:'Percussion',bass:'Basses',keys:'Keys and leads'};
-  const G=k<6?{'Recording':['smp','sl','st','sd','sc'],'Body':['wave','tune','body','dec','bend','btime','two','ratio'],'Noise and metal':['noise','nd','nf','nt','metal','mp','burst','vary']}:{'Recording':['smp','sl'],'Oscillators':['o1','w1','w2','semi','det','mix','fm','wide','sub','nz'],'Filter':['ft','cut','res','env','fa','fd','fs'],'Volume shape':['a','d','s','r'],'Movement':['lr','lf','lp','vary','gl','oct']};
+  const G=k<6?{'Sample':['smp','sl','st','sd','sc'],'Body':['wave','tune','body','dec','bend','btime','two','ratio'],'Noise and metal':['noise','nd','nf','nt','metal','mp','burst','vary']}:{'Sample':['smp','sl'],'Oscillators':['o1','w1','w2','semi','det','mix','fm','wide','sub','nz'],'Filter':['ft','cut','res','env','fa','fd','fs'],'Volume shape':['a','d','s','r'],'Movement':['lr','lf','lp','vary','gl','oct']};
   const known=[...own,...cats.flatMap(x=>Object.keys(PRE[x]))].includes(t.patch.name);
   // category is part of the value because drum slots share names such as Dusty
   let done=false;const opt=(cat,n)=>{const s=n===t.patch.name&&!done&&(!t.patch.cat||t.patch.cat===cat);if(s)done=true;return`<option value="${esc(cat+'|'+n)}"${s?' selected':''}>${esc(n)}</option>`};
-  return`<div class="row">${btn('prev','‹',undefined,'aria-label="Previous patch"')}<select id="patch" class="grow" aria-label="Patch">${known?'':o('',t.patch.name)}${own.length?`<optgroup label="My patches">${own.map(n=>opt('user',n)).join('')}</optgroup>`:''}${cats.map(x=>[0,1].map(z=>`<optgroup label="${z?'Recorded '+lab[x].toLowerCase():lab[x]}">${Object.keys(PRE[x]).filter(n=>!!PRE[x][n].smp==!!z).map(n=>opt(x,n)).join('')}</optgroup>`).join('')).join('')}</select>${btn('next','›',undefined,'aria-label="Next patch"')}${btn('hear','Hear')}</div>${k<6?`<div class="row" style="margin-top:6px"><select id="kit" class="grow" aria-label="Load a whole kit"><option value="">Load a whole kit</option>${Object.keys(KITS).map(n=>`<option>${n}</option>`).join('')}</select></div>`:''}
+  return`<div class="row">${btn('prev','‹',undefined,'aria-label="Previous patch"')}<select id="patch" class="grow" aria-label="Patch">${known?'':o('',t.patch.name)}${own.length?`<optgroup label="My patches">${own.map(n=>opt('user',n)).join('')}</optgroup>`:''}${cats.map(x=>[0,1].map(z=>`<optgroup label="${z?'Sampled '+lab[x].toLowerCase():lab[x]}">${Object.keys(PRE[x]).filter(n=>!!PRE[x][n].smp==!!z).map(n=>opt(x,n)).join('')}</optgroup>`).join('')).join('')}</select>${btn('next','›',undefined,'aria-label="Next patch"')}${btn('hear','Hear')}</div>${k<6?`<div class="row" style="margin-top:6px"><select id="kit" class="grow" aria-label="Load a whole kit"><option value="">Load a whole kit</option>${Object.keys(KITS).map(n=>`<option>${n}</option>`).join('')}</select></div>`:''}
   ${Object.entries(G).map(([h,ks])=>`<h2>${h}</h2><div class="ctl">${ctls('p-',PSPEC(k),t.patch.p,ks)}</div>`).join('')}
   <h2>Keep this sound</h2><div class="row"><input id="pname" class="in grow" maxlength="30" placeholder="Patch name" aria-label="Patch name">${btn('savep','Save')}${own.includes(t.patch.name)?btn('delp','Delete'):''}</div>`},
 Effects(){return`<h2 style="margin-top:0">${TR[ui.k][0]} track</h2><div class="ctl">${ctls('c-',CP,S.tracks[ui.k].fx,ui.k?undefined:Object.keys(CP).filter(x=>x!=='duck'))}</div>
@@ -570,7 +570,7 @@ function menu(){const a=songs();$('dlg').innerHTML=`<div class="row"><h2 class="
   ${a.length?`<h2>My grooves</h2><div class="list">${a.map((s,i)=>`<div class="row"><button data-m="open:${i}">${esc(s?.name||'Groove')}</button><button data-m="del:${i}" aria-label="Delete ${esc(s?.name||'groove')}">Delete</button></div>`).join('')}</div>`:''}
   <h2>Start from</h2><div class="list"><div class="row wrap">${Object.keys(STARTERS).map(n=>`<button data-m="start:${n}">${n}</button>`).join('')}<button data-m="new">Empty</button></div></div>
   <h2>Share</h2><p>${self===top?'Copy a link that opens this groove, or paste one to load it.':'Copy this groove as a code. Anyone can paste it here to load it.'}</p><textarea id="code" class="in" aria-label="Groove code" placeholder="Paste a groove code" style="margin:8px 0 6px"></textarea><div class="row"><button data-m="share">${self===top?'Copy link':'Copy code'}</button><button data-m="paste">Load pasted</button></div>
-  <h2>Credits</h2><p>Rhodes samples are based on jRhodes3d by Jeffrey Learman (<a href="https://github.com/sfzinstruments/jlearman.jRhodes3d" style="color:#fff">source</a>, <a href="https://creativecommons.org/licenses/by/4.0/" style="color:#fff">CC BY 4.0</a>). Wurlitzer samples are by <a href="https://github.com/sfzinstruments/GregSullivan.E-Pianos" style="color:#fff">Greg Sullivan</a> (<a href="https://creativecommons.org/licenses/by/3.0/" style="color:#fff">CC BY 3.0</a>). Both were trimmed, levelled and converted. All other recordings are public domain (CC0).</p>`;if(!$('dlg').open)$('dlg').showModal()}
+  <h2>Credits</h2><p>Rhodes samples are based on jRhodes3d by Jeffrey Learman (<a href="https://github.com/sfzinstruments/jlearman.jRhodes3d" style="color:#fff">source</a>, <a href="https://creativecommons.org/licenses/by/4.0/" style="color:#fff">CC BY 4.0</a>). Wurlitzer samples are by <a href="https://github.com/sfzinstruments/GregSullivan.E-Pianos" style="color:#fff">Greg Sullivan</a> (<a href="https://creativecommons.org/licenses/by/3.0/" style="color:#fff">CC BY 3.0</a>). Both were trimmed, levelled and converted. All other samples are public domain (CC0).</p>`;if(!$('dlg').open)$('dlg').showModal()}
 $('menu').onclick=menu;
 $('dlg').onclick=async e=>{if(e.target===$('dlg'))return $('dlg').close();const b=e.target.closest('[data-m]');if(!b)return;const[m,v]=b.dataset.m.split(':');const go=s=>{edit();load(s);$('dlg').close()};
   if(m==='close')$('dlg').close();

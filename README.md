@@ -5,13 +5,13 @@ style of Reason's ReGroove mixer, editable drum and synth patches, effects and
 a mixer.
 
 The app is one file, `index.html`, using plain Web Audio, with no dependencies
-and no build step. Synthesised patches need nothing else. Recorded drums, basses
+and no build step. Synthesised patches need nothing else. Sampled drums, basses
 and keys come from `samples/` and are fetched the first time a patch uses them.
 
 ## Running it
 
 Run `python3 -m http.server` in this folder and open http://localhost:8000.
-Opening `index.html` directly also works, but without the recorded sounds. To try
+Opening `index.html` directly also works, but without the samples. To try
 it on a phone, host it anywhere static,
 such as GitHub Pages (Settings → Pages → deploy from the `main` branch).
 
@@ -42,7 +42,7 @@ a tiny delay, so all tracks have to share it or the groove would smear.
 
 | What | Where in `index.html` |
 | --- | --- |
-| Recorded sounds and whole kits | `DR`, `TN` and `KITS`; sources and licences in [samples/README.md](samples/README.md) |
+| Samples and whole kits | `DR`, `TN` and `KITS`; sources and licences in [samples/README.md](samples/README.md) |
 | Drum and synth patches | `PRE`, with parameters in `DP` and `SP` |
 | Groove templates | `TPL` |
 | Extra waveforms (organ, tine, vocal, pulse) | `HARM` |
