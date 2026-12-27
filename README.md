@@ -48,3 +48,33 @@ a tiny delay, so all tracks have to share it or the groove would smear.
 | Scheduling | `tick()` and `play()` |
 | Screens | `PANEL` |
 | Loading saved or shared grooves safely | `fix()` |
+
+## Alternatives
+
+Other free tools that overlap with beaty, checked in December 2026. We found no
+free phone tool with ReGroove-style channels: shared grooves you assign to
+tracks, with separate control over timing, velocity and note length. That's
+"none found", not proof there isn't one, and app stores got a lighter look than
+the web.
+
+Nothing here was tried hands-on. Tools marked * were checked only through search
+summaries, because their sites couldn't be reached. The rest come from the
+project's own docs or source.
+
+| Tool | Runs on | Groove controls | Worth knowing |
+| --- | --- | --- | --- |
+| [Shuffle Drummer](https://shuffledrummer.com/online-drum-machine.html)* | Browser, including phones | Swing, per-track time shift (±50 ms), ready-made grooves, single hits dragged off the grid | Closest overall. Has a synth and effects. Saving and WAV export may need an account |
+| [orDrumbox v2](https://github.com/cadeli/ordrumbox-v2) | Browser, with a phone layout; installs offline | Per-track swing and variation; no templates found | MIT. WAV and MIDI export |
+| [Driftbox](https://github.com/emmettl/driftbox) | Browser; phones open to visuals, with the editor behind a button | Master swing, with an offset per voice | MIT. Synthesised 808, 909 and two 303s. Shares by link |
+| [openDAW](https://github.com/andremichelle/openDAW) | Desktop browser only | Shared grooves assigned to instruments, clips or patterns: shuffle, time-bending curves, random, tick offset, and stacks of these | Closest on groove, but timing only. AGPL. Full DAW |
+| [Super 909](https://audiokitpro.com/super909/)* | iPhone, iPad, Mac | Swing per drum | Drums only. Check for in-app purchases |
+| [DBR-1](https://www.kvraudio.com/forum/viewtopic.php?p=9345765)* | Android | Swing; per-track control unconfirmed | 16 sample tracks and 4 synth parts. Reported as free with no ads or account |
+| [Dubspot Groove](https://www.dubspot.com/groove)* | Browser; phone use unconfirmed | Swing, plus nudge per hit (up to 30 ms) | Appears to be drums only. Shares by link, WAV and MIDI export |
+
+Ideas worth borrowing:
+
+- **Drag a single hit off the grid** (Shuffle Drummer). beaty only shifts whole
+  tracks.
+- **Show which tracks share a groove, and split one off in a tap** (openDAW).
+- **One master swing with an offset per track** (Driftbox), to move the whole
+  feel at once.
