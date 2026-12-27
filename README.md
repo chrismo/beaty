@@ -33,13 +33,18 @@ alters the pattern. For each hit, `feel()` works out, in 16ths:
            + shuffle (every second 16th)
            + slide / 240 ticks
 
+- A template holds a timing, volume and length value for each of the 16 steps. The
+  graph on the Groove tab shows the result with the sliders applied. Dragging a
+  step copies the preset into the groove (`g.cus`), so edits travel with saved and
+  shared grooves.
 - Velocity and note length are scaled by the template in the same way, each with
   its own impact control.
 - Random timing is added when the note is scheduled.
 - Shuffle and slide are independent of the groove amount.
 - Slide can be negative, so notes can play before their step. Each track keeps
   its own place in the pattern, and `tick()` schedules a note once its *grooved*
-  time is near.
+  time is near. It looks a few steps ahead, because a strong groove can push
+  one step past the next.
 
 Every track's drive stage is oversampled even when drive is off. Oversampling adds
 a tiny delay, so all tracks have to share it or the groove would smear.
