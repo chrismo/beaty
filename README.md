@@ -4,13 +4,15 @@ A mobile-first groove builder: a step sequencer with groove channels in the
 style of Reason's ReGroove mixer, editable drum and synth patches, effects and
 a mixer.
 
-It's one file, `index.html`, using plain Web Audio. There are no dependencies
-and there's no build step. The only thing it loads is the Archivo font, and it
-falls back to a system font offline.
+The app is one file, `index.html`, using plain Web Audio, with no dependencies
+and no build step. Synthesised patches need nothing else. Recorded drums, basses
+and keys come from `samples/` and are fetched the first time a patch uses them.
 
 ## Running it
 
-Open `index.html` in a browser. To try it on a phone, host it anywhere static,
+Run `python3 -m http.server` in this folder and open http://localhost:8000.
+Opening `index.html` directly also works, but without the recorded sounds. To try
+it on a phone, host it anywhere static,
 such as GitHub Pages (Settings → Pages → deploy from the `main` branch).
 
 Grooves and patches are saved in the browser's local storage. Menu → Copy link
@@ -40,6 +42,7 @@ a tiny delay, so all tracks have to share it or the groove would smear.
 
 | What | Where in `index.html` |
 | --- | --- |
+| Recorded sounds and whole kits | `DR`, `TN` and `KITS`; sources and licences in [samples/README.md](samples/README.md) |
 | Drum and synth patches | `PRE`, with parameters in `DP` and `SP` |
 | Groove templates | `TPL` |
 | Extra waveforms (organ, tine, vocal, pulse) | `HARM` |
