@@ -18,6 +18,12 @@ such as GitHub Pages (Settings → Pages → deploy from the `main` branch).
 Grooves and patches are saved in the browser's local storage. Menu → Copy link
 puts the whole groove in the URL after `#g=`.
 
+The Menu shows the date and time of the version you have loaded. A git hook
+stamps it on each commit that touches `index.html`. Turn the hook on once per
+clone:
+
+    git config core.hooksPath .githooks
+
 ## How the groove timing works
 
 Notes stay on the grid. Groove is applied at playback, so changing it never

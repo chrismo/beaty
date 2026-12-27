@@ -103,6 +103,8 @@ textarea.in{padding:10px;height:88px;resize:none;font-size:16px}
 <script>
 {
 /* ---------- data ---------- */
+// Set by .githooks/pre-commit; shown in the Menu so you can tell which version is loaded.
+const BUILT='2026-12-27T04:32:05Z';
 const $=i=>document.getElementById(i), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), copy=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TR=[['Kick','kick'],['Snare','snare'],['Clap','clap'],['Hat','hat'],['Open','open'],['Perc','perc'],['Bass','bass'],['Keys','keys']];
@@ -567,6 +569,7 @@ const pipe=async(u,st)=>new Uint8Array(await new Response(new Blob([u]).stream()
 async function encode(){const o=copy(S);o.pats.forEach(p=>p.s=p.s.map(r=>{r=r.slice(0,p.bars*16);while(r.length&&!r[r.length-1])r.pop();return r}));const j=new TextEncoder().encode(JSON.stringify(o,(k,v)=>typeof v==='number'?+v.toPrecision(4):v));return self.CompressionStream?'z'+b64(await pipe(j,new CompressionStream('deflate-raw'))):'j'+b64(j)}
 async function decode(s){s=s.trim().replace(/^.*#g=/,'');let u=ub64(s.slice(1));if(s[0]==='z')u=await pipe(u,new DecompressionStream('deflate-raw'));return fix(JSON.parse(new TextDecoder().decode(u)))}
 function menu(){const a=songs();$('dlg').innerHTML=`<div class="row"><h2 class="grow" style="margin:0">Groove</h2><button data-m="close">Done</button></div>
+  <p id="built">Version: ${new Date(BUILT).toLocaleString([],{dateStyle:'medium',timeStyle:'medium'})}</p>
   <div class="row" style="margin-top:10px"><input id="sname" class="in grow" maxlength="30" value="${esc(S.name)}" aria-label="Groove name"><button data-m="save">Save</button></div>
   <h2>Key</h2><div class="row"><select id="root" aria-label="Root note">${NAMES.map((n,i)=>`<option value="${i}"${i===S.root?' selected':''}>${n}</option>`).join('')}</select><select id="scale" class="grow" aria-label="Scale">${Object.keys(SCALES).map(n=>`<option${n===S.scale?' selected':''}>${n}</option>`).join('')}</select></div>
   ${a.length?`<h2>My grooves</h2><div class="list">${a.map((s,i)=>`<div class="row"><button data-m="open:${i}">${esc(s?.name||'Groove')}</button><button data-m="del:${i}" aria-label="Delete ${esc(s?.name||'groove')}">Delete</button></div>`).join('')}</div>`:''}
