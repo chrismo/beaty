@@ -411,6 +411,8 @@ class Engine{
   }
   fire(s,k,x,t,f,stepDur){
     const v=clamp(x.v*f.v,.03,1),p=s.tracks[k].patch.p;
+    // safety net: a note that finds its samples missing asks for them, so later notes have them
+    for(const q of filesFor(k,p))if(!bank[q])fetchSound(q);
     if(k<6)this.drum(k,t,v,p);else this.synth(k,t,x.n.map(d=>midi(k,d,s)),v,Math.max(.03,x.l*f.l*stepDur*.96),p);
     if(k===0)s.tracks.forEach((q,i)=>{const d=q.fx.duck,g=this.ch[i].dk.gain;if(i&&d){g.setTargetAtTime(1-d*.95,t,.004);g.setTargetAtTime(1,t+.05,.07)}});
   }
@@ -463,7 +465,7 @@ const ctls=(pre,spec,o,keys=Object.keys(spec),after)=>keys.map(k=>ctl(pre+k,spec
 let sliding=null;
 document.addEventListener('input',e=>{const r=reg[e.target.id];if(!r||e.target.type!=='range')return;if(sliding!==e.target.id){edit();sliding=e.target.id}
   const v=r.o[r.key]=frP(r.s,+e.target.value);e.target.style.setProperty('--p',e.target.value*100+'%');const o=$(e.target.id+'-v');if(o)o.textContent=r.s.f(v);e.target.setAttribute('aria-valuetext',r.s.f(v));if(eng)eng.sync(S);r.after?.(v);save()});
-document.addEventListener('change',e=>{sliding=null;const el=e.target,r=reg[el.id];if(r&&el.tagName==='SELECT'){edit();r.o[r.key]=+el.value;if(eng)eng.sync(S);r.after?.()}
+document.addEventListener('change',e=>{sliding=null;const el=e.target,r=reg[el.id];if(r&&el.tagName==='SELECT'){edit();r.o[r.key]=+el.value;if(eng)eng.sync(S);save();r.after?.();if(el.id.startsWith('p-'))hear(ui.k)}
   if(r&&el.type==='range'&&el.id.startsWith('p-'))hear(ui.k);
   if(el.id==='tpl'){edit();S.grooves[ui.g].tpl=el.value}
   if(el.id.startsWith('asg')){edit();S.tracks[+el.id.slice(3)].g=+el.value}
@@ -508,7 +510,7 @@ function chips(){$('trk').innerHTML=TR.map(([n],k)=>`<button data-t="${k}" aria-
   $('pats').innerHTML=['A','B','C','D'].map((n,i)=>`<button data-p="${i}" aria-pressed="${i===S.cur}" aria-label="Pattern ${n}" class="grow">${n}</button>`).join('')}
 function draw(){for(const k in reg)delete reg[k];const y=$('panel').scrollTop;ui.bar=Math.min(ui.bar,pat().bars-1);chips();$('panel').innerHTML=PANEL[ui.tab]();if(ui.tab==='Steps')pads();$('panel').scrollTop=y;
   $('tabs').innerHTML=Object.keys(PANEL).map(t=>`<button role="tab" data-tab="${t}" aria-selected="${t===ui.tab}">${t}</button>`).join('');$('bpm').value=S.bpm;$('name').textContent=S.name;hist()}
-function loadPatch(v){const i=v.indexOf('|'),cat=v.slice(0,i),n=v.slice(i+1),src=cat==='user'?userP[n]?.p:PRE[cat]?.[n];if(!src)return;edit();S.tracks[ui.k].patch={name:n,cat,p:full(PSPEC(ui.k),src)};draw();hear(ui.k)}
+function loadPatch(v){const i=v.indexOf('|'),cat=v.slice(0,i),n=v.slice(i+1),src=cat==='user'?userP[n]?.p:PRE[cat]?.[n];if(!src)return;edit();S.tracks[ui.k].patch={name:n,cat,p:full(PSPEC(ui.k),src)};save();draw();hear(ui.k)}
 
 const ACT={
 bar(b){ui.bar=+b;ui.sel=-1},
