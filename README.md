@@ -33,12 +33,16 @@ alters the pattern. For each hit, `feel()` works out, in 16ths:
   its own place in the pattern, and `tick()` schedules a note once its *grooved*
   time is near.
 
+Every track's drive stage is oversampled even when drive is off. Oversampling adds
+a tiny delay, so all tracks have to share it or the groove would smear.
+
 ## Finding your way around the code
 
 | What | Where in `index.html` |
 | --- | --- |
 | Drum and synth patches | `PRE`, with parameters in `DP` and `SP` |
 | Groove templates | `TPL` |
+| Extra waveforms (organ, tine, vocal, pulse) | `HARM` |
 | Starter grooves | `STARTERS` |
 | Sound engine and effects | `class Engine` |
 | Scheduling | `tick()` and `play()` |

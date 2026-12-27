@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#2142d8;--deep:#1732ad;--key:#3c5cf0;--scr:#0b1440;--ink:#fff;--soft:#d3dbff;--pad:#fff;--on:#ff6b4a;--dark:#0b1440}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a2f96;--deep:#122272;--key:#2f49c2;--scr:#080e2e}}
-:root[data-theme=dark]{--bg:#1a2f96;--deep:#122272;--key:#2f49c2;--scr:#080e2e}
+:root{color-scheme:dark;--bg:#2142d8;--deep:#1732ad;--key:#3352e6;--beat:#6f8bff;--scr:#0b1440;--ink:#fff;--soft:#d3dbff;--pad:#fff;--on:#ff6b4a;--dark:#0b1440}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a2f96;--deep:#122272;--key:#2a43b8;--beat:#5a76e8;--scr:#080e2e}}
+:root[data-theme=dark]{--bg:#1a2f96;--deep:#122272;--key:#2a43b8;--beat:#5a76e8;--scr:#080e2e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
@@ -42,7 +42,7 @@ h1{font-size:18px;line-height:1.1;font-weight:800;margin:0;white-space:nowrap;ov
 #tabs [aria-selected=true]{background:var(--pad);color:var(--dark)}
 .pads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .pad{position:relative;height:60px;padding:0;background:var(--key);overflow:hidden;touch-action:none;color:var(--ink)}
-.pad:nth-child(8n+1),.pad:nth-child(8n+5){box-shadow:inset 0 4px 0 var(--soft)}
+.pad:nth-child(4n+1){background:var(--beat)}
 .pad i{position:absolute;inset:auto 0 0;height:calc(var(--v)*100%);background:var(--pad)}
 .pad b{position:absolute;inset:auto 0 6px;font-size:13px;color:var(--dark);z-index:1;line-height:1.1}
 .pad.sel{outline:3px solid var(--on);outline-offset:0}
@@ -75,7 +75,7 @@ dialog h2:first-child{margin-top:0}
 textarea.in{padding:10px;height:88px;resize:none;font-size:16px}
 #msg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#fff;color:var(--dark);padding:10px 16px;border-radius:8px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
 #msg.show{opacity:1}
-@media(min-width:760px){.pads.st{grid-template-columns:repeat(16,minmax(0,1fr))}.pads.st .pad{height:92px}.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}.asg{grid-template-columns:repeat(8,minmax(0,1fr))}#trk button{font-size:15px}.pad:nth-child(4n+1){box-shadow:inset 0 4px 0 var(--soft)}.keys{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(min-width:760px){.pads.st{grid-template-columns:repeat(16,minmax(0,1fr))}.pads.st .pad{height:92px}.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}.asg{grid-template-columns:repeat(8,minmax(0,1fr))}#trk button{font-size:15px}.keys{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -110,10 +110,13 @@ const NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const SCALES={Minor:[0,2,3,5,7,8,10],Major:[0,2,4,5,7,9,11],Dorian:[0,2,3,5,7,9,10],Mixolydian:[0,2,4,5,7,9,10],Phrygian:[0,1,3,5,7,8,10],'Minor pentatonic':[0,3,5,7,10],Chromatic:[0,1,2,3,4,5,6,7,8,9,10,11]};
 const pct=v=>Math.round(v*100)+'%', hz=v=>v<1000?Math.round(v)+' Hz':(v/1000).toFixed(1)+' kHz', sec=v=>v<1?Math.round(v*1000)+' ms':v.toFixed(1)+' s', sgn=(v,u='')=>(v>0?'+':'')+Math.round(v)+u;
 const N=(l,min,max,d,f=pct,log)=>({l,min,max,d,f,log}), O=(l,opts,d=0)=>({l,opts,d});
+const VARY=N('Hit variation',0,1,.25);
 // One drum engine: pitched body + filtered noise + metallic noise.
-const DP={wave:O('Body wave',['Sine','Triangle','Square']),tune:N('Tune',30,2000,60,hz,1),body:N('Body',0,1,1),dec:N('Body decay',.02,2,.3,sec,1),bend:N('Pitch bend',0,1,.4),btime:N('Bend time',.004,.2,.03,sec,1),two:N('Second tone',0,1,0),ratio:N('Second ratio',1,3,1.5,v=>v.toFixed(2)+'×'),noise:N('Noise',0,1,0),nt:O('Noise filter',['Highpass','Bandpass']),nf:N('Noise tone',200,12000,3000,hz,1),nd:N('Noise decay',.01,1.5,.1,sec,1),burst:O('Clap burst',['Off','On']),metal:N('Metal',0,1,0),mp:N('Metal pitch',.5,2,1,v=>v.toFixed(2)+'×')};
-const WV=['Sine','Triangle','Saw','Square'], WT=['sine','triangle','sawtooth','square'];
-const SP={w1:O('Osc 1',WV,2),w2:O('Osc 2',WV,2),semi:N('Osc 2 pitch',-24,24,0,v=>sgn(v,' st')),det:N('Detune',0,50,8,v=>Math.round(v)+' ct'),mix:N('Osc 2 level',0,1,.5),fm:N('FM amount',0,1,0),sub:N('Sub',0,1,0),nz:N('Noise',0,1,0),ft:O('Filter',['Lowpass','Bandpass','Highpass']),cut:N('Cutoff',60,14000,1200,hz,1),res:N('Resonance',0,1,.15),env:N('Filter envelope',-1,1,.4,v=>sgn(v*100,'%')),fa:N('Filter attack',.001,2,.002,sec,1),fd:N('Filter decay',.02,3,.25,sec,1),fs:N('Filter sustain',0,1,.2),a:N('Attack',.001,2,.004,sec,1),d:N('Decay',.02,3,.3,sec,1),s:N('Sustain',0,1,.6),r:N('Release',.01,4,.12,sec,1),lr:N('LFO rate',.1,12,4,v=>v.toFixed(1)+' Hz',1),lf:N('LFO to filter',0,1,0),lp:N('LFO to pitch',0,1,0),gl:N('Glide',0,.3,0,sec),oct:N('Octave',-2,2,0,v=>sgn(v))};
+const DP={wave:O('Body wave',['Sine','Triangle','Square']),tune:N('Tune',30,2000,60,hz,1),body:N('Body',0,1,1),dec:N('Body decay',.02,2,.3,sec,1),bend:N('Pitch bend',0,1,.4),btime:N('Bend time',.004,.2,.03,sec,1),two:N('Second tone',0,1,0),ratio:N('Second ratio',1,3,1.5,v=>v.toFixed(2)+'×'),noise:N('Noise',0,1,0),nt:O('Noise filter',['Highpass','Bandpass']),nf:N('Noise tone',200,12000,3000,hz,1),nd:N('Noise decay',.01,1.5,.1,sec,1),burst:O('Clap burst',['Off','On']),metal:N('Metal',0,1,0),mp:N('Metal pitch',.5,2,1,v=>v.toFixed(2)+'×'),vary:VARY};
+const WV=['Sine','Triangle','Saw','Square','Pulse','Organ','Tine','Vocal'], WT=['sine','triangle','sawtooth','square'];
+// Harmonic levels for the extra waves (index 4 up). Vocal is a buzz with peaks at "ah" formants.
+const HARM=[Array.from({length:48},(_,i)=>Math.sin((i+1)*Math.PI*.22)/(i+1)),[1,.8,.55,.5,0,.3,0,.28,0,.1],[1,.32,.05,.16,.02,.07,0,.03],Array.from({length:32},(_,i)=>{const f=(i+1)*200;return[[650,130,1],[1100,160,.6],[2600,260,.3]].reduce((a,[c,w,l])=>a+l*Math.exp(-(((f-c)/w)**2)/2),.35/(i+1))})];
+const SP={w1:O('Osc 1',WV,2),w2:O('Osc 2',WV,2),semi:N('Osc 2 pitch',-24,24,0,v=>sgn(v,' st')),det:N('Detune',0,50,8,v=>Math.round(v)+' ct'),mix:N('Osc 2 level',0,1,.5),fm:N('FM amount',0,1,0),sub:N('Sub',0,1,0),nz:N('Noise',0,1,0),ft:O('Filter',['Lowpass','Bandpass','Highpass']),cut:N('Cutoff',60,14000,1200,hz,1),res:N('Resonance',0,1,.15),env:N('Filter envelope',-1,1,.4,v=>sgn(v*100,'%')),fa:N('Filter attack',.001,2,.002,sec,1),fd:N('Filter decay',.02,3,.25,sec,1),fs:N('Filter sustain',0,1,.2),a:N('Attack',.001,2,.004,sec,1),d:N('Decay',.02,3,.3,sec,1),s:N('Sustain',0,1,.6),r:N('Release',.01,4,.12,sec,1),lr:N('LFO rate',.1,12,4,v=>v.toFixed(1)+' Hz',1),lf:N('LFO to filter',0,1,0),lp:N('LFO to pitch',0,1,0),gl:N('Glide',0,.3,0,sec),oct:N('Octave',-2,2,0,v=>sgn(v)),wide:N('Stereo width',0,1,0),vary:VARY};
 for(const k of['semi','oct'])SP[k].int=1;
 const PRE={
 kick:{'Deep 808':{tune:46,dec:1,bend:.35,btime:.025},'Dusty':{tune:58,dec:.28,bend:.45,noise:.12,nf:1800,nt:1,nd:.03,wave:1},'Club':{tune:52,dec:.36,bend:.7,btime:.02,noise:.08,nf:5000,nd:.01},'Tight':{tune:64,dec:.16,bend:.6,btime:.015,noise:.1,nf:3500,nd:.012},'Boomer':{tune:40,dec:1.6,bend:.5,btime:.045},'Knock':{wave:1,tune:76,dec:.2,bend:.3,noise:.2,nt:1,nf:1200,nd:.03}},
@@ -122,10 +125,11 @@ clap:{'Studio clap':{body:0,noise:.9,nt:1,nf:1500,nd:.18,burst:1},'Tight clap':{
 hat:{'Closed 808':{body:0,metal:.7,nd:.05},'Crisp':{body:0,metal:.4,noise:.35,nf:9000,nd:.04},'Soft':{body:0,noise:.5,nf:7000,nd:.035},'Shaker':{body:0,noise:.55,nt:1,nf:6500,nd:.075},'Loose':{body:0,metal:.6,noise:.15,nf:8000,nd:.12,mp:.9}},
 open:{'Open 808':{body:0,metal:.65,nd:.38},'Sizzle':{body:0,metal:.45,noise:.3,nf:8500,nd:.55},'Short open':{body:0,metal:.65,nd:.18},'Ride':{body:.12,tune:1250,dec:.5,wave:2,metal:.4,mp:1.3,nd:.9}},
 perc:{'Conga':{tune:210,dec:.2,bend:.12,btime:.02,noise:.08,nt:1,nf:1500,nd:.02},'Low tom':{tune:98,dec:.45,bend:.25,btime:.06},'Cowbell':{wave:2,tune:540,body:1,dec:.22,bend:0,two:1,ratio:1.48},'Woodblock':{tune:900,dec:.05,bend:.08,two:.5,ratio:1.5},'Tambourine':{body:0,metal:.35,mp:1.5,noise:.35,nf:8000,nd:.13},'Blip':{wave:1,tune:620,dec:.09,bend:.5,btime:.05}},
-bass:{'Round sub':{w1:0,w2:1,mix:.25,det:3,cut:500,env:.1,s:.85,r:.08},'Finger':{w1:1,w2:2,mix:.3,det:4,sub:.3,cut:420,env:.35,fd:.18,s:.5,d:.4},'Rubber':{w1:3,w2:2,mix:.4,det:6,cut:260,res:.4,env:.5,fd:.16,s:.6},'Acid':{w1:2,mix:0,cut:320,res:.8,env:.6,fd:.2,fs:.05,s:.7,gl:.05},'Reese':{w1:2,w2:2,mix:1,det:22,sub:.4,cut:700,env:.05,lr:.3,lf:.15,s:.9},'FM pluck':{w1:0,w2:0,semi:12,mix:0,fm:.35,cut:2500,env:.2,d:.35,s:.25},'808 glide':{w1:0,w2:0,mix:0,sub:0,cut:900,env:0,d:1.6,s:.3,r:.3,gl:.09},'Square dub':{w1:3,mix:0,sub:.5,cut:380,env:.15,s:.8}},
-keys:{'Electric piano':{w1:0,w2:0,semi:12,mix:.08,fm:.22,cut:3200,env:.2,d:1.3,s:.2,r:.3,lr:4.5,lf:.05},'Warm pad':{w1:2,w2:2,det:14,mix:.9,cut:700,env:.25,fa:.5,fd:1.2,fs:.6,a:.35,d:1,s:.8,r:1},'House stab':{w1:2,w2:2,semi:0,det:12,mix:.9,cut:900,res:.25,env:.5,fd:.18,fs:.05,d:.28,s:.15,r:.18},'Organ':{w1:0,w2:0,semi:12,det:2,mix:.7,sub:.4,cut:5000,env:0,s:1,r:.05,lr:6,lp:.05},'Glass bell':{w1:0,w2:0,semi:19,mix:0,fm:.4,cut:8000,env:0,d:1.6,s:0,r:1.2},'Dusty keys':{w1:1,w2:0,semi:12,mix:.25,cut:1300,env:.2,d:.8,s:.25,nz:.02,lr:.7,lp:.08,r:.25},'Pluck':{w1:2,w2:3,det:9,mix:.5,cut:500,res:.35,env:.6,fd:.14,fs:0,d:.3,s:0,r:.2},'Soft lead':{w1:3,w2:2,det:7,mix:.4,cut:1800,env:.15,s:.7,lr:5,lp:.08,gl:.04},'Hollow':{w1:3,w2:3,semi:7,mix:.35,ft:1,cut:900,res:.1,env:.3,s:.5,r:.4},'Brass':{w1:2,w2:2,det:10,mix:.9,cut:600,env:.45,fa:.06,fd:.4,fs:.5,a:.03,s:.8,r:.15}}};
+bass:{'Round sub':{w1:0,w2:1,mix:.25,det:3,cut:500,env:.1,s:.85,r:.08},'Finger':{w1:1,w2:2,mix:.3,det:4,sub:.3,cut:420,env:.35,fd:.18,s:.5,d:.4},'Rubber':{wide:0.12,w1:3,w2:2,mix:.4,det:6,cut:260,res:.4,env:.5,fd:.16,s:.6},'Acid':{w1:2,mix:0,cut:320,res:.8,env:.6,fd:.2,fs:.05,s:.7,gl:.05},'Reese':{wide:0.55,w1:2,w2:2,mix:1,det:22,sub:.4,cut:700,env:.05,lr:.3,lf:.15,s:.9},'FM pluck':{w1:0,w2:0,semi:12,mix:0,fm:.35,cut:2500,env:.2,d:.35,s:.25},'808 glide':{w1:0,w2:0,mix:0,sub:0,cut:900,env:0,d:1.6,s:.3,r:.3,gl:.09},'Square dub':{w1:3,mix:0,sub:.5,cut:380,env:.15,s:.8},'Pulse bass':{w1:4,w2:2,mix:.3,det:6,sub:.4,cut:520,res:.25,env:.35,fd:.2,s:.6,wide:.1}},
+keys:{'Electric piano':{wide:0.45,w1:0,w2:0,semi:12,mix:.08,fm:.22,cut:3200,env:.2,d:1.3,s:.2,r:.3,lr:4.5,lf:.05},'Warm pad':{wide:0.85,w1:2,w2:2,det:14,mix:.9,cut:700,env:.25,fa:.5,fd:1.2,fs:.6,a:.35,d:1,s:.8,r:1},'House stab':{wide:0.7,w1:2,w2:2,semi:0,det:12,mix:.9,cut:900,res:.25,env:.5,fd:.18,fs:.05,d:.28,s:.15,r:.18},'Organ':{wide:0.4,w1:0,w2:0,semi:12,det:2,mix:.7,sub:.4,cut:5000,env:0,s:1,r:.05,lr:6,lp:.05},'Glass bell':{wide:0.6,w1:0,w2:0,semi:19,mix:0,fm:.4,cut:8000,env:0,d:1.6,s:0,r:1.2},'Dusty keys':{wide:0.4,w1:1,w2:0,semi:12,mix:.25,cut:1300,env:.2,d:.8,s:.25,nz:.02,lr:.7,lp:.08,r:.25},'Pluck':{wide:0.5,w1:2,w2:3,det:9,mix:.5,cut:500,res:.35,env:.6,fd:.14,fs:0,d:.3,s:0,r:.2},'Soft lead':{wide:0.3,w1:3,w2:2,det:7,mix:.4,cut:1800,env:.15,s:.7,lr:5,lp:.08,gl:.04},'Hollow':{wide:0.5,w1:3,w2:3,semi:7,mix:.35,ft:1,cut:900,res:.1,env:.3,s:.5,r:.4},'Brass':{wide:0.6,w1:2,w2:2,det:10,mix:.9,cut:600,env:.45,fa:.06,fd:.4,fs:.5,a:.03,s:.8,r:.15},'Tine piano':{wide:.5,w1:6,w2:0,semi:24,mix:.04,fm:.05,det:5,cut:4200,env:.15,d:1.6,s:.15,r:.35,lr:3.6,lf:.04},'Drawbar organ':{wide:.5,w1:5,w2:5,semi:12,det:4,mix:.25,cut:6500,env:0,s:1,r:.06,lr:6.2,lp:.07},'Choir':{wide:.9,w1:7,w2:7,det:16,mix:.8,cut:3400,env:0,a:.28,d:1,s:.85,r:.9,lr:4.8,lp:.1,vary:.4},'Wide strings':{wide:1,w1:2,w2:4,det:18,mix:.8,cut:2300,env:.1,fa:.3,a:.22,d:1,s:.85,r:.7,vary:.4}}};
 const kind=k=>k<6?'drum':'syn', PSPEC=k=>k<6?DP:SP;
 const full=(spec,p={})=>{const o={};for(const k in spec){const s=spec[k],v=+p[k];o[k]=Number.isFinite(v)?(s.opts?clamp(Math.round(v),0,s.opts.length-1):clamp(v,s.min,s.max)):s.d}return o};
+const older=(k,q)=>({...(PRE[TR[k][1]][q?.name]||{}),...(q?.p||{})});
 const preset=(k,n)=>({name:n,p:full(PSPEC(k),PRE[TR[k][1]][n])});
 
 /* Groove templates: 16 timing offsets (fraction of a 16th), velocity and length multipliers. */
@@ -158,7 +162,7 @@ function fix(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.tracks)||!Array.isArray(o.pats))throw Error('not a groove');
   d.name=str(o.name,d.name);d.bpm=Math.round(num(o.bpm,50,200,96));d.cur=Math.round(num(o.cur,0,3,0));d.root=Math.round(num(o.root,0,11,9));
   if(Object.hasOwn(SCALES,o.scale))d.scale=o.scale;
-  d.tracks.forEach((t,k)=>{const s=o.tracks[k]||{};if(s.patch)t.patch={name:str(s.patch.name,'Patch'),p:full(PSPEC(k),s.patch.p||{})};t.vol=num(s.vol,0,1,t.vol);t.pan=num(s.pan,-1,1,0);t.mute=!!s.mute;t.solo=!!s.solo;t.g=Math.round(num(s.g,-1,3,0));t.fx=full(CP,s.fx||{})});
+  d.tracks.forEach((t,k)=>{const s=o.tracks[k]||{};if(s.patch)t.patch={name:str(s.patch.name,'Patch'),p:full(PSPEC(k),older(k,s.patch))};t.vol=num(s.vol,0,1,t.vol);t.pan=num(s.pan,-1,1,0);t.mute=!!s.mute;t.solo=!!s.solo;t.g=Math.round(num(s.g,-1,3,0));t.fx=full(CP,s.fx||{})});
   d.pats.forEach((p,i)=>{const s=o.pats[i]||{};p.bars=[1,2,4].includes(s.bars)?s.bars:1;p.s.forEach((r,k)=>{const a=s.s?.[k]||[];for(let j=0;j<64;j++){const x=a[j];if(!x)continue;r[j]={v:num(x.v,.05,1,.8)};if(k>5){r[j].n=(Array.isArray(x.n)?x.n:[0]).slice(0,5).map(n=>Math.round(num(n,-14,28,0)));r[j].l=num(x.l,1,16,1)}}})});
   d.grooves.forEach((g,i)=>{const s=o.grooves?.[i]||{};Object.assign(g,full(GP,s));if(Object.hasOwn(TPL,s.tpl))g.tpl=s.tpl});
   d.fx=full(XP,o.fx||{});return d;
@@ -216,7 +220,11 @@ function feel(k,i,st=S,straight=ui.straight){
 const midi=(k,d,st=S)=>{const sc=SCALES[st.scale],o=Math.floor(d/sc.length);return(k===6?36:60)+st.root-(st.root>6?12:0)+12*o+sc[d-o*sc.length]};
 
 /* ---------- audio engine ---------- */
-const shape=a=>{if(a<.01)return null;const n=1024,c=new Float32Array(n),g=1+a*a*24,m=Math.tanh(g);for(let i=0;i<n;i++)c[i]=Math.tanh(g*(i/(n-1)*2-1))/m;return c};
+const HEAD=4; // shaper input range, so loud chords are not clipped before the curve
+const shape=a=>{const n=8193,c=new Float32Array(n),g=1+a*a*24,m=Math.tanh(g),w=Math.min(1,a*5);for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*HEAD;c[i]=((1-w)*x+w*Math.tanh(g*x)/m)/HEAD}return c};
+// Always oversampled, even with no drive: tracks must share one latency or the groove smears.
+const driver=c=>{const i=new GainNode(c,{gain:1/HEAD}),sh=new WaveShaperNode(c,{oversample:'2x',curve:shape(0)}),o=new GainNode(c,{gain:HEAD});i.connect(sh).connect(o);return{i,sh,o}};
+const rnd=()=>Math.random()*2-1;
 class Engine{
   constructor(ctx){
     this.c=ctx;const c=ctx,G=v=>new GainNode(c,{gain:v}),sr=c.sampleRate;
@@ -224,10 +232,10 @@ class Engine{
     this.metal=c.createBuffer(1,sr*2,sr);const m=this.metal.getChannelData(0),fr=[205.3,304.4,369.6,522.7,540,800].map(f=>f*8.1);
     // sampled squares alias on purpose: it reads as cymbal clang
     for(let i=0;i<m.length;i++){let x=0;for(const f of fr)x+=(i*f/sr)%1<.5?1:-1;m[i]=x/6}
-    this.sum=G(.8);this.glue=new DynamicsCompressorNode(c,{attack:.01,release:.16,knee:8});this.md=new WaveShaperNode(c);this.mv=G(.8);
+    this.sum=G(.8);this.glue=new DynamicsCompressorNode(c,{attack:.01,release:.16,knee:8});this.md=driver(c);this.waves=HARM.map(h=>c.createPeriodicWave(new Float32Array(h.length+1),Float32Array.from([0,...h])));this.mv=G(.8);
     this.lim=new DynamicsCompressorNode(c,{threshold:-4,ratio:20,attack:.001,release:.08,knee:2});this.clip=new WaveShaperNode(c,{curve:(()=>{const a=new Float32Array(2049);for(let i=0;i<2049;i++){const x=i/1024-1,y=Math.abs(x);a[i]=Math.sign(x)*(y<.8?y:.8+.18*Math.tanh((y-.8)/.18))}return a})()});
     this.out=new AnalyserNode(c,{fftSize:512});
-    this.sum.connect(this.glue).connect(this.md).connect(this.mv).connect(this.lim).connect(G(.85)).connect(this.clip);this.clip.connect(this.out).connect(c.destination);
+    this.sum.connect(this.glue).connect(this.md.i);this.md.o.connect(this.mv).connect(this.lim).connect(G(.85)).connect(this.clip);this.clip.connect(this.out).connect(c.destination);
     // ping-pong delay
     this.dIn=G(1);this.dA=new DelayNode(c,{maxDelayTime:2.5});this.dB=new DelayNode(c,{maxDelayTime:2.5});this.dF=new BiquadFilterNode(c,{type:'lowpass'});this.dFb=G(.4);this.dFb2=G(.4);this.dO=G(.7);
     const pl=new StereoPannerNode(c,{pan:-.7}),pr=new StereoPannerNode(c,{pan:.7}),hp=new BiquadFilterNode(c,{type:'highpass',frequency:180});
@@ -238,36 +246,44 @@ class Engine{
     this.cIn=G(1);this.cL=new OscillatorNode(c,{frequency:.7});this.cD=G(.003);const inv=G(-1);this.cL.connect(this.cD);this.cD.connect(inv);
     for(const[p,mod]of[[-.8,this.cD],[.8,inv]]){const d=new DelayNode(c,{delayTime:.014});mod.connect(d.delayTime);this.cIn.connect(d).connect(new StereoPannerNode(c,{pan:p})).connect(this.sum)}
     this.cL.start();
-    this.ch=TR.map(()=>{const h={in:G(1),f:new BiquadFilterNode(c,{type:'lowpass',frequency:18000}),dr:new WaveShaperNode(c),cp:new DynamicsCompressorNode(c,{threshold:0,ratio:1,attack:.008,release:.12}),dk:G(1),vol:G(.7),pan:new StereoPannerNode(c),s1:G(0),s2:G(0),s3:G(0)};
-      h.in.connect(h.f).connect(h.dr).connect(h.cp).connect(h.dk).connect(h.vol).connect(h.pan).connect(this.sum);h.pan.connect(h.s1).connect(this.dIn);h.pan.connect(h.s2).connect(this.rIn);h.pan.connect(h.s3).connect(this.cIn);h.voices=[];return h});
+    this.ch=TR.map(()=>{const h={in:G(1),f:new BiquadFilterNode(c,{type:'lowpass',frequency:18000}),dr:driver(c),cp:new DynamicsCompressorNode(c,{threshold:0,ratio:1,attack:.008,release:.12}),dk:G(1),vol:G(.7),pan:new StereoPannerNode(c),s1:G(0),s2:G(0),s3:G(0)};
+      h.in.connect(h.f).connect(h.dr.i);h.dr.o.connect(h.cp).connect(h.dk).connect(h.vol).connect(h.pan).connect(this.sum);h.pan.connect(h.s1).connect(this.dIn);h.pan.connect(h.s2).connect(this.rIn);h.pan.connect(h.s3).connect(this.cIn);h.voices=[];return h});
   }
   set(p,v){p.setTargetAtTime(v,this.c.currentTime,.015)}
   sync(s,now){
     const set=now?(p,v)=>{p.value=v}:(p,v)=>this.set(p,v),x=s.fx;
     s.tracks.forEach((t,k)=>{const h=this.ch[k],f=t.fx;
       const ty=f.filt>.03?'highpass':'lowpass';if(h.f.type!==ty)h.f.type=ty;set(h.f.frequency,Math.abs(f.filt)<.03?18000:fHz(f.filt));
-      if(h.a!==f.drive){h.a=f.drive;h.dr.curve=null;const q=shape(f.drive);if(q)h.dr.curve=q}
+      if(h.a!==f.drive){h.a=f.drive;h.dr.sh.curve=null;h.dr.sh.curve=shape(f.drive)}
       set(h.cp.threshold,-34*f.comp);set(h.cp.ratio,1+5*f.comp);
       set(h.vol.gain,Math.pow(t.vol,1.6)*1.1*(1-.35*f.drive));set(h.pan.pan,t.pan);set(h.s1.gain,f.dly);set(h.s2.gain,f.rev);set(h.s3.gain,f.cho)});
     const dt=Math.min(2.4,DT[x.dt]*15/s.bpm);set(this.dA.delayTime,dt);set(this.dB.delayTime,dt);set(this.dFb.gain,x.df);set(this.dFb2.gain,x.df);set(this.dF.frequency,x.dc);set(this.dO.gain,x.dl);
     set(this.rO.gain,x.rl*1.3);set(this.cL.frequency,x.cr);set(this.cD.gain,.006*x.cd);
-    set(this.glue.threshold,-26*x.glue);set(this.glue.ratio,1+3*x.glue);if(this.mda!==x.md){this.mda=x.md;this.md.curve=null;const q=shape(x.md*.6);if(q)this.md.curve=q}set(this.mv.gain,x.vol*x.vol*1.3);
+    set(this.glue.threshold,-26*x.glue);set(this.glue.ratio,1+3*x.glue);if(this.mda!==x.md){this.mda=x.md;this.md.sh.curve=null;this.md.sh.curve=shape(x.md*.6)}set(this.mv.gain,x.vol*x.vol*1.62);
     const key=x.rs+'|'+x.rc;if(key!==this.rk){this.rk=key;clearTimeout(this.rt);now?this.ir(x.rs,x.rc):this.rt=setTimeout(()=>this.ir(x.rs,x.rc),180)}
   }
-  ir(s,tone){const sr=this.c.sampleRate,n=Math.floor(sr*s),b=this.c.createBuffer(2,n,sr);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0;for(let i=0;i<n;i++){const q=i/n,a=1-Math.exp(-6.283*tone*(1-.75*q)/sr);y+=a*((Math.random()*2-1)-y);d[i]=y*Math.exp(-6.9*q)*Math.min(1,i/(sr*.004))}}this.conv.buffer=b}
+  ir(s,tone){
+    const sr=this.c.sampleRate,n=Math.floor(sr*s),b=this.c.createBuffer(2,n,sr),room=clamp(.45+s*.35,.45,1.6),build=sr*.022*room;
+    for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0,lo=0;
+      for(let i=0;i<n;i++){const q=i/n,a=1-Math.exp(-6.283*tone*(1-.78*q)/sr);y+=a*(rnd()-y);lo+=.02*(y-lo);
+        // lows ring longer than highs
+        d[i]=((y-lo)*Math.exp(-7.4*q)+lo*1.6*Math.exp(-5.6*q))*Math.min(1,i/build)*Math.min(1,(n-i)/(sr*.02))}
+      [7,11.3,16.1,19.7,26.9,33.1,41.3,52.7].forEach((ms,j)=>{const at=Math.floor(sr*ms*room*(ch?1.07:1)/1000),l=.85*Math.pow(.8,j)*((j+ch)%2?-1:1)*((j%2===ch)?1:.6),k=1-Math.exp(-6.283*Math.min(tone,7000)/sr);let v=l;for(let i=at;i<Math.min(n,at+200);i++){d[i]+=v*k*2.2;v*=1-k}});
+    }this.conv.buffer=b}
   kill(k,t){const h=this.ch[k];for(const v of h.voices)if(v.t<t&&v.end>t){v.g.gain.setTargetAtTime(0,t,.005);v.end=t}h.voices=h.voices.filter(v=>v.end>t)}
   src(buf,t,end,rate=1){const s=new AudioBufferSourceNode(this.c,{buffer:buf,loop:true,playbackRate:rate});s.start(t,Math.random()*1.5);s.stop(end);return s}
   drum(k,t,vel,p){
-    const c=this.c,end=t+Math.max(p.body?p.dec*1.6:0,(p.noise||p.metal)?p.nd*1.6:0)+.08,out=new GainNode(c,{gain:Math.pow(vel,1.5)});out.connect(this.ch[k].in);
+    const c=this.c,end=t+Math.max(p.body?p.dec*2:0,(p.noise||p.metal)?p.nd*2:0)+.08,out=new GainNode(c,{gain:Math.pow(vel,1.5)});out.connect(this.ch[k].in);
     this.kill(k,t);if(k===3)this.kill(4,t);
+    const y=p.vary,tv=Math.pow(2,rnd()*y*.35/12),nv=1+rnd()*y*.3,dv=1+rnd()*y*.2;out.gain.value*=1+rnd()*y*.16;
     const env=(g,l,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l,t+.0012);g.gain.setTargetAtTime(0,t+.0012,d/4.5)};
     let last;
-    if(p.body){const g=new GainNode(c,{gain:0});env(g,p.body,p.dec);g.connect(out);
-      for(const[ra,l]of[[1,1],[p.ratio,p.two]]){if(!l)continue;const o=new OscillatorNode(c,{type:['sine','triangle','square'][p.wave]}),f=p.tune*ra;o.frequency.setValueAtTime(f*(1+p.bend*7*(.6+.4*vel)),t);o.frequency.setTargetAtTime(f,t,p.btime);o.connect(new GainNode(c,{gain:l/(1+p.two)*(p.wave===2?.5:1)})).connect(g);o.start(t);o.stop(end);last=o}}
-    if(p.noise){const g=new GainNode(c,{gain:0}),f=new BiquadFilterNode(c,{type:p.nt?'bandpass':'highpass',frequency:p.nf,Q:p.nt?1.1:.7});
-      if(p.burst){for(let i=0;i<3;i++){g.gain.setValueAtTime(p.noise,t+i*.011);g.gain.setTargetAtTime(p.noise*.15,t+i*.011+.0005,.004)}g.gain.setValueAtTime(p.noise,t+.033);g.gain.setTargetAtTime(0,t+.034,p.nd/4.5)}else env(g,p.noise,p.nd);
+    if(p.body){const g=new GainNode(c,{gain:0});env(g,p.body,p.dec*dv);g.connect(out);
+      for(const[ra,l]of[[1,1],[p.ratio,p.two]]){if(!l)continue;const o=new OscillatorNode(c,{type:['sine','triangle','square'][p.wave]}),f=p.tune*ra*tv;o.frequency.setValueAtTime(f*(1+p.bend*7*(.6+.4*vel)),t);o.frequency.setTargetAtTime(f,t,p.btime);o.connect(new GainNode(c,{gain:l/(1+p.two)*(p.wave===2?.5:1)})).connect(g);o.start(t);o.stop(end);last=o}}
+    if(p.noise){const g=new GainNode(c,{gain:0}),f=new BiquadFilterNode(c,{type:p.nt?'bandpass':'highpass',frequency:Math.min(16000,p.nf*nv*(.8+.25*vel)),Q:p.nt?1.1:.7});
+      if(p.burst){for(let i=0;i<3;i++){g.gain.setValueAtTime(p.noise,t+i*.011);g.gain.setTargetAtTime(p.noise*.15,t+i*.011+.0005,.004)}g.gain.setValueAtTime(p.noise,t+.033);g.gain.setTargetAtTime(0,t+.034,p.nd/4.5)}else env(g,p.noise,p.nd*dv);
       last=this.src(this.noise,t,end);last.connect(f).connect(g).connect(new GainNode(c,{gain:p.nt?1.8:.9})).connect(out)}
-    if(p.metal){const g=new GainNode(c,{gain:0});env(g,p.metal,p.nd);last=this.src(this.metal,t,end,p.mp);last.connect(new BiquadFilterNode(c,{type:'highpass',frequency:7000,Q:.8})).connect(g).connect(new GainNode(c,{gain:1.3})).connect(out)}
+    if(p.metal){const g=new GainNode(c,{gain:0});env(g,p.metal,p.nd*dv);last=this.src(this.metal,t,end,p.mp*tv);last.connect(new BiquadFilterNode(c,{type:'highpass',frequency:7000,Q:.8})).connect(g).connect(new GainNode(c,{gain:1.3})).connect(out)}
     if(last)last.onended=()=>out.disconnect();
     this.ch[k].voices.push({g:out,t,end});
   }
@@ -279,13 +295,18 @@ class Engine{
     while(h.voices.length+ms.length>10){const v=h.voices.shift();v.g.gain.setTargetAtTime(0,t,.008)}
     for(const m of ms){
       const f=440*Math.pow(2,(m-69)/12+Math.round(p.oct)),a=Math.min(p.a,dur*.9),fa=Math.min(p.fa,dur*.9),off=t+dur,end=off+p.r*1.8+.05;
-      const out=new GainNode(c,{gain:1}),amp=new GainNode(c,{gain:0}),mix=new GainNode(c,{gain:.42/Math.sqrt(ms.length)});
-      const F=[0,1].map(i=>new BiquadFilterNode(c,{type:['lowpass','bandpass','highpass'][p.ft],frequency:p.cut,Q:i||p.ft===1?.5:p.res*20}));
+      const y=p.vary,cv=1+rnd()*y*.18,drift=()=>rnd()*y*14;
+      const out=new GainNode(c,{gain:1+rnd()*y*.12}),amp=new GainNode(c,{gain:0}),mix=new GainNode(c,{gain:.42/Math.sqrt(ms.length)});
+      const F=[0,1].map(i=>new BiquadFilterNode(c,{type:['lowpass','bandpass','highpass'][p.ft],frequency:p.cut*cv,Q:i||p.ft===1?.5:p.res*20}));
       mix.connect(F[0]);(p.ft===1?F[0]:F[0].connect(F[1])).connect(amp).connect(out).connect(h.in);
-      const osc=(type,fr,l,det=0)=>{const o=new OscillatorNode(c,{type,detune:det});if(p.gl>.002&&h.lf){o.frequency.setValueAtTime(h.lf*fr/f,t);o.frequency.setTargetAtTime(fr,t,p.gl/3)}else o.frequency.setValueAtTime(fr,t);if(l)o.connect(new GainNode(c,{gain:l})).connect(mix);o.start(t);o.stop(end);return o};
-      const f2=f*Math.pow(2,Math.round(p.semi)/12),o1=osc(WT[p.w1],f,1,-p.det/2),all=[o1];
-      if(p.mix||p.fm){const o2=osc(WT[p.w2],f2,p.mix,p.det/2);all.push(o2);if(p.fm){const g=new GainNode(c,{gain:0}),d=p.fm*f2*5*(.4+.6*vel);g.gain.setValueAtTime(d,t);g.gain.setTargetAtTime(d*.25,t,p.d/3);o2.connect(g).connect(o1.frequency)}}
-      if(p.sub)all.push(osc('sine',f/2,p.sub));
+      const side=p.wide?[-1,1].map(x=>{const n=new StereoPannerNode(c,{pan:x*Math.min(1,.35+p.wide*.65)});n.connect(mix);return n}):null,all=[];
+      const osc=(w,fr,l,det,dest=mix,at=t)=>{const o=new OscillatorNode(c,{detune:det+drift()});if(w<4)o.type=WT[w];else o.setPeriodicWave(this.waves[w-4]);if(p.gl>.002&&h.lf){o.frequency.setValueAtTime(h.lf*fr/f,t);o.frequency.setTargetAtTime(fr,t,p.gl/3)}else o.frequency.setValueAtTime(fr,t);if(l)o.connect(new GainNode(c,{gain:l})).connect(dest);o.start(at);o.stop(end);all.push(o);return o};
+      // width adds detuned copies left and right; tiny start offsets stop them phasing on the attack
+      const layer=(w,fr,l,det)=>{const a=[osc(w,fr,l*(1-.35*p.wide),det)];if(side&&l)for(const i of[0,1])a.push(osc(w,fr,l*.55*p.wide,det+(i?1:-1)*(5+p.wide*9),side[i],t+Math.random()*Math.min(.002,.5/fr)));return a};
+      const f2=f*Math.pow(2,Math.round(p.semi)/12),A=layer(p.w1,f,1,-p.det/2),o1=A[0];
+      if(p.mix)layer(p.w2,f2,p.mix,p.det/2);
+      if(p.fm){const o2=osc(p.w2,f2,0,p.det/2),g=new GainNode(c,{gain:0}),d=p.fm*f2*5*(.4+.6*vel);g.gain.setValueAtTime(d,t);g.gain.setTargetAtTime(d*.25,t,p.d/3);o2.connect(g);A.forEach(o=>g.connect(o.frequency))}
+      if(p.sub)osc(0,f/2,p.sub,0);
       if(p.nz)this.src(this.noise,t,end).connect(new GainNode(c,{gain:p.nz})).connect(mix);
       const pk=p.env*6000*(.45+.55*vel);
       for(const b of F){b.detune.setValueAtTime(0,t);b.detune.linearRampToValueAtTime(pk,t+fa);b.detune.setTargetAtTime(pk*p.fs,t+fa,p.fd/3);b.detune.setTargetAtTime(0,off,p.r/3)}
@@ -374,7 +395,7 @@ Groove(){const g=S.grooves[ui.g];return`<div class="row">${[0,1,2,3].map(i=>btn(
   <h2>How groove ${ui.g+1} acts</h2><div class="ctl">${ctls('g-',GP,g,['tm','ve','le','rn'])}</div>`},
 Sound(){const k=ui.k,t=S.tracks[k],c=TR[k][1],own=Object.keys(userP).filter(n=>(userP[n].kind==='drum')===(k<6)),o=(v,n)=>`<option value="${esc(v)}"${n===t.patch.name?' selected':''}>${esc(n)}</option>`;
   const cats=k<6?[c,...TR.slice(0,6).map(x=>x[1]).filter(x=>x!==c)]:[c,k===6?'keys':'bass'],lab={kick:'Kicks',snare:'Snares',clap:'Claps',hat:'Hats',open:'Open hats',perc:'Percussion',bass:'Basses',keys:'Keys and leads'};
-  const G=k<6?{'Body':['wave','tune','body','dec','bend','btime','two','ratio'],'Noise and metal':['noise','nd','nf','nt','metal','mp','burst']}:{'Oscillators':['w1','w2','semi','det','mix','fm','sub','nz'],'Filter':['ft','cut','res','env','fa','fd','fs'],'Volume shape':['a','d','s','r'],'Movement':['lr','lf','lp','gl','oct']};
+  const G=k<6?{'Body':['wave','tune','body','dec','bend','btime','two','ratio'],'Noise and metal':['noise','nd','nf','nt','metal','mp','burst','vary']}:{'Oscillators':['w1','w2','semi','det','mix','fm','wide','sub','nz'],'Filter':['ft','cut','res','env','fa','fd','fs'],'Volume shape':['a','d','s','r'],'Movement':['lr','lf','lp','vary','gl','oct']};
   const known=[...own,...cats.flatMap(x=>Object.keys(PRE[x]))].includes(t.patch.name);
   // category is part of the value because drum slots share names such as Dusty
   let done=false;const opt=(cat,n)=>{const s=n===t.patch.name&&!done&&(!t.patch.cat||t.patch.cat===cat);if(s)done=true;return`<option value="${esc(cat+'|'+n)}"${s?' selected':''}>${esc(n)}</option>`};
