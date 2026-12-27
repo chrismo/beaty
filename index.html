@@ -54,7 +54,8 @@ h1{font-size:18px;line-height:1.1;font-weight:800;margin:0;white-space:nowrap;ov
 .ctl output{font-weight:800;font-variant-numeric:tabular-nums}
 .ctl input,.ctl select{grid-column:1/-1;width:100%}
 .big label{font-size:16px}.big{grid-template-columns:minmax(0,1fr)}
-input[type=range]{-webkit-appearance:none;appearance:none;height:40px;margin:0;background:none;touch-action:pan-y;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;height:40px;margin:0;background:none;cursor:pointer}
+.ctl .rs{grid-column:1/-1}.rs{display:block;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}.rs input{display:block;width:100%;pointer-events:none}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p),var(--scr) var(--p))}
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p),var(--scr) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-11px;border-radius:6px;background:#fff;border:0;box-shadow:inset 0 0 0 9px #fff,inset 0 0 0 20px var(--on),0 2px 0 var(--scr)}
@@ -67,10 +68,10 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:60ch}
 .mix>div{display:grid;grid-template-columns:52px 44px 44px minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:center}
 .mix button{padding:0}.mix .m[aria-pressed=true]{background:var(--on)}
 .mix input{width:100%}
-#gg{position:relative;background:var(--scr);border-radius:8px;touch-action:none;cursor:grab;overflow:hidden}
+#gg{position:relative;background:var(--scr);border-radius:8px;touch-action:pan-y;cursor:grab;overflow:hidden}
 #gg svg{width:100%;height:100%;margin:0}#gg text{font:500 13px Archivo,system-ui,sans-serif;fill:#a9b8ff}
 #gg div{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
-#gg button{background:none;border-radius:4px;padding:0;min-height:0;cursor:inherit;touch-action:none;transform:none}
+#gg button{background:none;border-radius:4px;padding:0;min-height:0;cursor:inherit;touch-action:pan-y;transform:none}
 dialog{border:0;border-radius:14px;background:var(--deep);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:88%;padding:16px;overflow:auto}
 dialog::backdrop{background:#050a26b0}
 dialog h2:first-child{margin-top:0}
@@ -108,7 +109,7 @@ textarea.in{padding:10px;height:88px;resize:none;font-size:16px}
 {
 /* ---------- data ---------- */
 // Set by .githooks/pre-commit; shown in the Menu so you can tell which version is loaded.
-const BUILT='2026-12-27T04:46:41Z';
+const BUILT='2026-12-27T05:03:36Z';
 const $=i=>document.getElementById(i), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), copy=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TR=[['Kick','kick'],['Snare','snare'],['Clap','clap'],['Hat','hat'],['Open','open'],['Perc','perc'],['Bass','bass'],['Keys','keys']];
@@ -484,7 +485,7 @@ const reg={};
 const toP=(s,v)=>s.log?Math.log(v/s.min)/Math.log(s.max/s.min):(v-s.min)/(s.max-s.min), frP=(s,q)=>{const v=s.log?s.min*Math.pow(s.max/s.min,q):s.min+q*(s.max-s.min);return s.int?Math.round(v):v};
 function ctl(id,s,o,key,after){reg[id]={s,o,key,after};const v=o[key];
   if(s.opts)return`<label for="${id}">${s.l}<select id="${id}">${s.opts.map((x,i)=>`<option value="${i}"${i===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
-  const q=toP(s,v);return`<label for="${id}">${s.l}<output id="${id}-v">${s.f(v)}</output><input type="range" id="${id}" min="0" max="1" step="${s.int?1/(s.max-s.min):.005}" value="${q}" style="--p:${q*100}%" aria-valuetext="${s.f(v)}"></label>`}
+  const q=toP(s,v);return`<label for="${id}">${s.l}<output id="${id}-v">${s.f(v)}</output><span class="rs"><input type="range" id="${id}" min="0" max="1" step="${s.int?1/(s.max-s.min):.005}" value="${q}" style="--p:${q*100}%" aria-valuetext="${s.f(v)}"></span></label>`}
 const ctls=(pre,spec,o,keys=Object.keys(spec),after)=>keys.map(k=>ctl(pre+k,spec[k],o,k,after)).join('');
 let sliding=null;
 document.addEventListener('input',e=>{const r=reg[e.target.id];if(!r||e.target.type!=='range')return;if(sliding!==e.target.id){edit();sliding=e.target.id}
@@ -495,8 +496,29 @@ document.addEventListener('change',e=>{sliding=null;const el=e.target,r=reg[el.i
   if(el.id.startsWith('asg')){edit();S.tracks[+el.id.slice(3)].g=+el.value}
   if(el.id==='patch')loadPatch(el.value);
   if(el.id==='kit'&&KITS[el.value]){const n=el.value;edit();KITS[n].forEach((q,k)=>S.tracks[k].patch=kitPatch(k,q));draw();prep();hear(ui.k);say(n+' kit loaded on all six drum tracks')}});
-// double-tap a slider to reset it
-let lastTap=[0,''];document.addEventListener('pointerup',e=>{const r=reg[e.target.id];if(!r||e.target.type!=='range')return;const n=Date.now();if(n-lastTap[0]<300&&lastTap[1]===e.target.id){edit();const q=toP(r.s,r.s.d);setTimeout(()=>{e.target.value=q;e.target.dispatchEvent(new Event('input',{bubbles:true}));sliding=null})}lastTap=[n,e.target.id]});
+/* Sliders: .rs takes the pointer, because a native slider jumps on touch, before we know if it is a scroll.
+   A touch picks one job and keeps it: sideways first moves the slider, up or down first scrolls.
+   A tap jumps there on release, unless it only stopped a page that was still gliding. */
+let sd1=null,lastScroll=0,lastTap=[0,''];
+$('panel').addEventListener('scroll',()=>lastScroll=performance.now(),{passive:true});
+const setR=(el,q,type='input')=>{el.value=q;el.dispatchEvent(new Event(type,{bubbles:true}))};
+$('panel').addEventListener('pointerdown',e=>{const w=e.target.closest('.rs');if(!w||sd1||e.button)return;const el=w.firstChild,b=w.getBoundingClientRect(),W=b.width-22,at=clamp((e.clientX-b.left-11)/W,0,1);
+  sd1={el,W,at:Math.abs(at-el.value)*W>11&&performance.now()-lastScroll>120?at:null,id:e.pointerId,x:e.clientX,y:e.clientY,q:+el.value,q0:+el.value,m:null};
+  if(e.pointerType==='mouse'){e.preventDefault();w.setPointerCapture(e.pointerId);el.focus({preventScroll:true});sd1.m='mouse';if(sd1.at!==null){setR(el,at);sd1.q=at}}});
+$('panel').addEventListener('pointermove',e=>{const s=sd1;if(!s||e.pointerId!==s.id||s.m==='scroll')return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+  if(!s.m){if(Math.hypot(dx,dy)<6)return;s.m=Math.abs(dx)>Math.abs(dy)?'slide':'scroll';s.x=e.clientX;return}
+  if(dx||s.moved){s.moved=1;setR(s.el,clamp(s.q+dx/s.W,0,1))}});
+const sEnd=e=>{const s=sd1;if(!s||e.pointerId!==s.id)return;sd1=null;
+  // the browser took the touch away, so put back anything it changed
+  if(e.type==='pointercancel'){if(s.moved){setR(s.el,s.q0);if(U[U.length-1]===JSON.stringify(S))U.pop();hist()}sliding=null;return}
+  const n=Date.now(),still=!s.moved&&(!s.m||s.m==='mouse'),twice=still&&n-lastTap[0]<300&&lastTap[1]===s.el.id;
+  if(twice){const c=reg[s.el.id].s;setR(s.el,toP(c,c.d))}else if(!s.m&&s.at!==null)setR(s.el,s.at);
+  lastTap=still&&!twice?[n,s.el.id]:[0,''];
+  if(+s.el.value!==s.q0)setR(s.el,s.el.value,'change')};
+$('panel').addEventListener('pointerup',sEnd);$('panel').addEventListener('pointercancel',sEnd);
+// once a slider or groove step is moving, keep the page still
+$('panel').addEventListener('touchmove',e=>{if(e.cancelable&&(sd1?.m==='slide'||gd&&(gd.m==='t'||gd.m==='v')))e.preventDefault()},{passive:false});
+$('panel').addEventListener('touchstart',e=>{if(e.cancelable&&gd&&gd.was===gd.i)e.preventDefault()},{passive:false});
 
 const btn=(act,label,on,x='')=>`<button data-a="${act}"${on===undefined?'':` aria-pressed="${!!on}"`} ${x}>${label}</button>`;
 const pat=()=>S.pats[S.cur], cell=i=>ui.bar*16+i, nn=(k,d)=>NAMES[midi(k,d)%12];
@@ -534,7 +556,7 @@ Sound(){const k=ui.k,t=S.tracks[k],c=TR[k][1],own=Object.keys(userP).filter(n=>(
 Effects(){return`<h2 style="margin-top:0">${TR[ui.k][0]} track</h2><div class="ctl">${ctls('c-',CP,S.tracks[ui.k].fx,ui.k?undefined:Object.keys(CP).filter(x=>x!=='duck'))}</div>
   <h2>Delay</h2><div class="ctl">${ctls('x-',XP,S.fx,['dt','df','dc','dl'])}</div><h2>Reverb</h2><div class="ctl">${ctls('x-',XP,S.fx,['rs','rc','rl'])}</div><h2>Chorus</h2><div class="ctl">${ctls('x-',XP,S.fx,['cr','cd'])}</div><h2>Master</h2><div class="ctl">${ctls('x-',XP,S.fx,['glue','md','vol'])}</div>`},
 Mix(){const V=N('Volume',0,1,.7),P=N('Pan',-1,1,0,v=>Math.abs(v)<.03?'Center':pct(Math.abs(v))+(v<0?' left':' right'));
-  const r=(id,s,o,key,l)=>{reg[id]={s,o,key};const q=toP(s,o[key]);return`<input type="range" id="${id}" min="0" max="1" step=".005" value="${q}" style="--p:${q*100}%" aria-label="${l}">`};
+  const r=(id,s,o,key,l)=>{reg[id]={s,o,key};const q=toP(s,o[key]);return`<span class="rs"><input type="range" id="${id}" min="0" max="1" step=".005" value="${q}" style="--p:${q*100}%" aria-label="${l}"></span>`};
   return`<div class="mix"><div style="font-size:14px"><span></span><span>Mute</span><span>Solo</span><span>Volume</span><span>Pan</span></div>${TR.map(([n],k)=>{const t=S.tracks[k];return`<div><strong>${n}</strong>${btn('mute:'+k,'M',t.mute,`class="m" aria-label="Mute ${n}"`)}${btn('solo:'+k,'S',t.solo,`aria-label="Solo ${n}"`)}${r('v'+k,V,t,'vol',n+' volume')}${r('n'+k,P,t,'pan',n+' pan')}</div>`}).join('')}</div><div class="ctl big">${ctl('x-vol',XP.vol,S.fx,'vol')}</div>`}};
 const tplOpts=g=>{const o=(v,n,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(n)}</option>`,c=g.cus,u=Object.keys(userG),saved=c&&c.u&&!c.e&&u.includes(c.n);
   return(c&&!saved?o('cus',c.n+(c.e?', edited':''),1):'')+(u.length?`<optgroup label="My templates">${u.map(n=>o('u|'+n,n,saved&&n===c.n)).join('')}</optgroup>`:'')+`<optgroup label="Presets">${Object.keys(TPL).map(n=>o('p|'+n,n,!c&&n===g.tpl)).join('')}</optgroup>`};
@@ -553,7 +575,7 @@ function graph(){
   // full-volume line
   for(let r=0;r<16/G.n;r++){const y=G.top(r*G.n)+G.h*.2;o+=`<path d="M0 ${y}H${G.W}" stroke="#a9b8ff" stroke-dasharray="2 5" opacity=".6"/>`}
   $('gg').firstChild.innerHTML=o;document.querySelectorAll('[data-gs]').forEach((b,i)=>b.setAttribute('aria-label',gSay(i)));
-  $('ginfo').textContent=ui.gs<0?'Drag a step sideways for timing, up or down for volume. Tap one for exact values.':gSay(ui.gs);
+  $('ginfo').textContent=ui.gs<0?'Drag a step sideways for timing. Tap one to drag its volume or set exact values.':gSay(ui.gs);
   $('tpl').innerHTML=tplOpts(g);$('greset').hidden=!g.cus?.e;
 }
 addEventListener('resize',()=>{if(ui.tab==='Groove'&&$('gg'))$('gg').style.height=(innerWidth<760?152:104)+'px',graph()});
@@ -562,13 +584,16 @@ $('panel').addEventListener('pointerdown',e=>{const b=e.target.closest('#gg');if
   // grab the nearest bar as drawn, since a late step can sit over its neighbour's cell
   const q=b.getBoundingClientRect(),G=gGeo(),row=clamp(Math.floor((e.clientY-q.top)/G.rh),0,16/G.n-1),px=e.clientX-q.left,g=S.grooves[ui.g];let i=0,d=1e9;
   for(let n=row*G.n;n<(row+1)*G.n;n++){const m=Math.abs(G.x(n,feelG(g,n).t)-px);if(m<d){d=m;i=n}}
-  gd={i,x:e.clientX,y:e.clientY,was:ui.gs,id:e.pointerId,t:tplOf(g).t[i],v:tplOf(g).v[i],m:null};ui.gs=i;graph()});
+  gd={i,x:e.clientX,y:e.clientY,was:ui.gs,id:e.pointerId,t:tplOf(g).t[i],v:tplOf(g).v[i],m:null,touch:e.pointerType==='touch'}});
 $('panel').addEventListener('pointermove',e=>{if(!gd||e.pointerId!==gd.id||gd.m==='no')return;const g=S.grooves[ui.g],G=gGeo(),dx=e.clientX-gd.x,dy=e.clientY-gd.y;
   if(!gd.m){if(Math.hypot(dx,dy)<6)return;gd.m=Math.abs(dx)>=Math.abs(dy)?'t':'v';
-    if(g.amt*(gd.m==='t'?g.tm:g.ve)<.05){say(gd.m==='t'?'Turn up Groove amount and Timing impact to move steps':'Turn up Groove amount and Velocity impact to change volume');gd.m='no';return}edit()}
+    if(gd.m==='v'&&gd.touch&&gd.was!==gd.i){gd.m='no';return}
+    if(g.amt*(gd.m==='t'?g.tm:g.ve)<.05){say(gd.m==='t'?'Turn up Groove amount and Timing impact to move steps':'Turn up Groove amount and Velocity impact to change volume');gd.m='no';return}edit();gd.old=JSON.stringify(g.cus);ui.gs=gd.i}
   // divide by the sliders so the bar stays under the finger
   const k=gd.m,z=k==='t'?dx/G.w/(g.amt*g.tm):-dy/G.h*1.25/(g.amt*g.ve);ownT(g)[k][gd.i]=clamp(gd[k]+z,TP[k].min,TP[k].max);graph();save()});
-const gEnd=e=>{if(!gd||e.pointerId!==gd.id)return;if(!gd.m&&e.type==='pointerup'&&gd.was===gd.i)ui.gs=-1;gd=null;draw()};
+const gEnd=e=>{if(!gd||e.pointerId!==gd.id)return;const d=gd;gd=null;
+  if(e.type==='pointercancel'){if(d.old!==undefined||d.m==='t'||d.m==='v'){const g=S.grooves[ui.g];if(d.old)g.cus=JSON.parse(d.old);else delete g.cus;ui.gs=d.was;if(U[U.length-1]===JSON.stringify(S))U.pop();save();draw()}return}
+  if(!d.m)ui.gs=d.was===d.i?-1:d.i;if(d.m!=='no')draw()};
 $('panel').addEventListener('pointerup',gEnd);$('panel').addEventListener('pointercancel',gEnd);
 function pads(){const p=pat(),k=ui.k;document.querySelectorAll('.pad').forEach((b,i)=>{const x=p.s[k][cell(i)];b.innerHTML=x?`<i style="--v:${x.v}"></i>${k>5?`<b>${nn(k,x.n[0])}${x.n.length>1?'+'+(x.n.length-1):''}</b>`:''}`:'';b.classList.toggle('sel',k>5&&ui.sel===cell(i));b.setAttribute('aria-pressed',!!x);b.setAttribute('aria-label','Step '+(i+1)+(x?', velocity '+pct(x.v):', off'))})}
 function chips(){$('trk').innerHTML=TR.map(([n],k)=>`<button data-t="${k}" aria-pressed="${k===ui.k}" class="${heard(k)?'':'mute'}">${n}</button>`).join('');
