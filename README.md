@@ -65,16 +65,7 @@ a tiny delay, so all tracks have to share it or the groove would smear.
 
 ## To do
 
-- **Change modes during the groove**, such as Dorian to Phrygian partway through.
-  The key and scale are currently set once for the whole groove. Notes are stored
-  as scale degrees, so they would follow a change; it needs a scale per pattern
-  or bar, and `midi()` to look it up by position.
-- **All twelve notes, not just the ones in the mode**, alongside mode changes or
-  instead of them. beaty isn't aimed at novices, so the scale should guide, not
-  restrict: show a full keyboard with the mode's notes marked. Storing an
-  outside note as a scale degree plus a sharp or flat would let it follow a mode
-  change too. Today the only way is the Chromatic scale, which loses the mode
-  and limits the chord buttons to minor shapes.
+Planned work is tracked in the [issues](https://github.com/chrismo/beaty/issues).
 
 ## Alternatives
 
