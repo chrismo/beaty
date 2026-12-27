@@ -52,6 +52,13 @@ a tiny delay, so all tracks have to share it or the groove would smear.
 | Screens | `PANEL` |
 | Loading saved or shared grooves safely | `fix()` |
 
+## To do
+
+- **Change modes during the groove**, such as Dorian to Phrygian partway through.
+  The key and scale are currently set once for the whole groove. Notes are stored
+  as scale degrees, so they would follow a change; it needs a scale per pattern
+  or bar, and `midi()` to look it up by position.
+
 ## Alternatives
 
 Other free tools that overlap with beaty, checked in December 2026. We found no
