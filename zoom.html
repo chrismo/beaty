@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket groove builder, zoom layout</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261228T042529Z">
+<link rel="stylesheet" href="css/zoom.css?v=20261228T042529Z">
+</head>
+<body>
+<div id="app">
+  <header><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button><nav id="crumbs" aria-label="Where you are"></nav><button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6v-4h5a4 4 0 010 8h-3v2h3a6 6 0 000-14H9z"/></svg></button><button id="redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 4l6 6-6 6v-4h-5a4 4 0 000 8h3v2h-3a6 6 0 010-14h5z"/></svg></button></header>
+  <div id="panel">
+    <canvas id="cv" tabindex="0" role="application" aria-label="Groove timeline. Arrow keys move, Enter dives in, Escape comes back."></canvas>
+    <section id="sheet" aria-label="Details"><div id="sh"><b id="st"></b><button data-a="sheet:">Done</button></div><div id="sb"></div></section>
+    <div id="focus"></div>
+    <div id="dock"><div class="row" id="pats" role="group" aria-label="Pattern"></div><div class="row bar"><input id="bpm" class="in" type="number" inputmode="numeric" min="50" max="200" aria-label="Tempo in BPM"><button id="tap">Tap</button><button id="mixb" data-a="mix">Mix</button><button data-a="sheet:kit">Kit</button><button id="menu">Menu</button></div><div id="hint"></div></div>
+    <div id="scrim"></div>
+  </div>
+</div>
+<dialog id="dlg" aria-label="Menu"></dialog>
+<div id="msg" role="status"></div>
+<script>
+// Set by .githooks/pre-commit; shown in the Menu so you can tell which version is loaded.
+const BUILT='2026-12-28T04:25:29Z';
+</script>
+<!-- Plain scripts that share one set of names, so order matters. The ?v= stops browsers mixing old and new files. -->
+<script src="js/core/sounds.js?v=20261228T042529Z"></script>
+<script src="js/core/groove.js?v=20261228T042529Z"></script>
+<script src="js/core/effects.js?v=20261228T042529Z"></script>
+<script src="js/core/starters.js?v=20261228T042529Z"></script>
+<script src="js/core/state.js?v=20261228T042529Z"></script>
+<script src="js/core/samples.js?v=20261228T042529Z"></script>
+<script src="js/core/engine.js?v=20261228T042529Z"></script>
+<script src="js/core/transport.js?v=20261228T042529Z"></script>
+<script src="js/ui/controls.js?v=20261228T042529Z"></script>
+<script src="js/ui/screens.js?v=20261228T042529Z"></script>
+<script src="js/ui/groove-graph.js?v=20261228T042529Z"></script>
+<script src="js/ui/actions.js?v=20261228T042529Z"></script>
+<script src="js/ui/common.js?v=20261228T042529Z"></script>
+<script src="js/ui/menu.js?v=20261228T042529Z"></script>
+<script src="js/zoom/timeline.js?v=20261228T042529Z"></script>
+<script src="js/zoom/pictures.js?v=20261228T042529Z"></script>
+<script src="js/zoom/levels.js?v=20261228T042529Z"></script>
+<script src="js/ui/boot.js?v=20261228T042529Z"></script>
+</body>
+</html>

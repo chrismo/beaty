@@ -51,8 +51,14 @@ a tiny delay, so all tracks have to share it or the groove would smear.
 
 ## Finding your way around the code
 
-`js/core/` is the groovebox itself and `js/ui/` is the screens. A second set of
-screens can reuse everything in `core`.
+There are two layouts over the same groovebox, sharing saved grooves:
+`index.html` is the classic one with five tabs, and `zoom.html` makes the timeline
+the whole screen, so you dive from the groove into a track, a bar and a step.
+
+`js/core/` is the groovebox itself. `js/ui/` is the classic screens, most of which
+the zoom layout reuses in its slide-up panels. `js/zoom/` is what only the zoom
+layout needs. In both, new controls go where the thing they act on is; in the zoom
+layout, a level's main screen only gets what you'd use while the beat is playing.
 
 | What | Where |
 | --- | --- |
@@ -66,6 +72,8 @@ screens can reuse everything in `core`.
 | Scheduling | `tick()` and `play()` in `core/transport.js` |
 | Screens | `PANEL` in `ui/screens.js`, and what buttons do in `ui/actions.js` |
 | Sliders that don't fight scrolling | `ui/controls.js` |
+| Zoom levels and what each one offers | `LEV` and `SHEET` in `zoom/levels.js` |
+| Zoom drawing, pinching and tapping | `place()`, `lane()` and `hit()` in `zoom/timeline.js` |
 
 There is no build step. These are plain scripts, not modules, so the page still
 opens straight from a file. They share one set of names, and `index.html` loads

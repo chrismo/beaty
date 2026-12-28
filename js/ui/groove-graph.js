@@ -17,7 +17,7 @@ function graph(){
   $('ginfo').textContent=ui.gs<0?'Drag a step sideways for timing. Tap one to drag its volume or set exact values.':gSay(ui.gs);
   $('tpl').innerHTML=tplOpts(g);$('greset').hidden=!g.cus?.e;
 }
-addEventListener('resize',()=>{if(ui.tab==='Groove'&&$('gg'))$('gg').style.height=(innerWidth<760?152:104)+'px',graph()});
+addEventListener('resize',()=>{if($('gg'))$('gg').style.height=(innerWidth<760?152:104)+'px',graph()});
 let gd=null;
 $('panel').addEventListener('pointerdown',e=>{const b=e.target.closest('#gg');if(!b||gd)return;e.preventDefault();b.setPointerCapture(e.pointerId);
   // grab the nearest bar as drawn, since a late step can sit over its neighbour's cell

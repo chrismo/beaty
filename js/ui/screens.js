@@ -1,6 +1,13 @@
 // The five tabs: Steps, Groove, Sound, Effects and Mix.
 const btn=(act,label,on,x='')=>`<button data-a="${act}"${on===undefined?'':` aria-pressed="${!!on}"`} ${x}>${label}</button>`;
 const pat=()=>S.pats[S.cur], cell=i=>ui.bar*16+i, nn=(k,d)=>NAMES[midi(k,d)%12];
+const ownP=k=>Object.keys(userP).filter(n=>(userP[n].kind==='drum')===(k<6));
+function patchSel(){const k=ui.k,t=S.tracks[k],c=TR[k][1],own=ownP(k),o=(v,n)=>`<option value="${esc(v)}"${n===t.patch.name?' selected':''}>${esc(n)}</option>`;
+  const cats=k<6?[c,...TR.slice(0,6).map(x=>x[1]).filter(x=>x!==c)]:[c,k===6?'keys':'bass'],lab={kick:'Kicks',snare:'Snares',clap:'Claps',hat:'Hats',open:'Open hats',perc:'Percussion',bass:'Basses',keys:'Keys and leads'};
+  const known=[...own,...cats.flatMap(x=>Object.keys(PRE[x]))].includes(t.patch.name);
+  // category is part of the value because drum slots share names such as Dusty
+  let done=false;const opt=(cat,n)=>{const s=n===t.patch.name&&!done&&(!t.patch.cat||t.patch.cat===cat);if(s)done=true;return`<option value="${esc(cat+'|'+n)}"${s?' selected':''}>${esc(n)}</option>`};
+  return`<select id="patch" class="grow" aria-label="Patch">${known?'':o('',t.patch.name)}${own.length?`<optgroup label="My patches">${own.map(n=>opt('user',n)).join('')}</optgroup>`:''}${cats.map(x=>[0,1].map(z=>`<optgroup label="${z?'Sampled '+lab[x].toLowerCase():lab[x]}">${Object.keys(PRE[x]).filter(n=>!!PRE[x][n].smp==!!z).map(n=>opt(x,n)).join('')}</optgroup>`).join('')).join('')}</select>`}
 const PANEL={
 Steps(){const k=ui.k,p=pat(),x=ui.sel>=0?p.s[k][ui.sel]:null;
   let h=`<div class="row wrap">${[...Array(p.bars)].map((_,b)=>btn('bar:'+b,p.bars>1?'Bar '+(b+1):'1 bar',b===ui.bar)).join('')}<span class="grow"></span>${p.bars<4?btn('longer','Longer'):''}${p.bars>1?btn('shorter','Shorter'):''}</div>
@@ -23,13 +30,9 @@ Groove(){const g=S.grooves[ui.g],i=ui.gs,mine=g.cus?.u&&Object.hasOwn(userG,g.cu
   <h2>Which groove each track follows</h2><div class="asg">${TR.map(([n],k)=>`<label for="asg${k}">${n}<select id="asg${k}">${[-1,0,1,2,3].map(v=>`<option value="${v}"${S.tracks[k].g===v?' selected':''}>${v<0?'Off':v+1}</option>`).join('')}</select></label>`).join('')}</div>
   <h2>How groove ${ui.g+1} acts</h2><div class="ctl">${ctls('g-',GP,g,['tm','ve','le','rn'],graph)}</div>
   <h2>Keep this template</h2><div class="row"><input id="gname" class="in grow" maxlength="30" placeholder="Template name" aria-label="Template name">${btn('saveg','Save')}${mine?btn('delg','Delete'):''}</div>`},
-Sound(){const k=ui.k,t=S.tracks[k],c=TR[k][1],own=Object.keys(userP).filter(n=>(userP[n].kind==='drum')===(k<6)),o=(v,n)=>`<option value="${esc(v)}"${n===t.patch.name?' selected':''}>${esc(n)}</option>`;
-  const cats=k<6?[c,...TR.slice(0,6).map(x=>x[1]).filter(x=>x!==c)]:[c,k===6?'keys':'bass'],lab={kick:'Kicks',snare:'Snares',clap:'Claps',hat:'Hats',open:'Open hats',perc:'Percussion',bass:'Basses',keys:'Keys and leads'};
+Sound(){const k=ui.k,t=S.tracks[k],own=ownP(k);
   const G=k<6?{'Sample':['smp','sl','st','sd','sc'],'Body':['wave','tune','body','dec','bend','btime','two','ratio'],'Noise and metal':['noise','nd','nf','nt','metal','mp','burst','vary']}:{'Sample':['smp','sl'],'Oscillators':['o1','w1','w2','semi','det','mix','fm','wide','sub','nz'],'Filter':['ft','cut','res','env','fa','fd','fs'],'Volume shape':['a','d','s','r'],'Movement':['lr','lf','lp','vary','gl','oct']};
-  const known=[...own,...cats.flatMap(x=>Object.keys(PRE[x]))].includes(t.patch.name);
-  // category is part of the value because drum slots share names such as Dusty
-  let done=false;const opt=(cat,n)=>{const s=n===t.patch.name&&!done&&(!t.patch.cat||t.patch.cat===cat);if(s)done=true;return`<option value="${esc(cat+'|'+n)}"${s?' selected':''}>${esc(n)}</option>`};
-  return`<div class="row">${btn('prev','‹',undefined,'aria-label="Previous patch"')}<select id="patch" class="grow" aria-label="Patch">${known?'':o('',t.patch.name)}${own.length?`<optgroup label="My patches">${own.map(n=>opt('user',n)).join('')}</optgroup>`:''}${cats.map(x=>[0,1].map(z=>`<optgroup label="${z?'Sampled '+lab[x].toLowerCase():lab[x]}">${Object.keys(PRE[x]).filter(n=>!!PRE[x][n].smp==!!z).map(n=>opt(x,n)).join('')}</optgroup>`).join('')).join('')}</select>${btn('next','›',undefined,'aria-label="Next patch"')}${btn('hear','Hear')}</div>${k<6?`<div class="row" style="margin-top:6px"><select id="kit" class="grow" aria-label="Load a whole kit"><option value="">Load a whole kit</option>${Object.keys(KITS).map(n=>`<option>${n}</option>`).join('')}</select></div>`:''}
+  return`<div class="row">${btn('prev','‹',undefined,'aria-label="Previous patch"')}${patchSel()}${btn('next','›',undefined,'aria-label="Next patch"')}${btn('hear','Hear')}</div>${k<6?`<div class="row" style="margin-top:6px"><select id="kit" class="grow" aria-label="Load a whole kit"><option value="">Load a whole kit</option>${Object.keys(KITS).map(n=>`<option>${n}</option>`).join('')}</select></div>`:''}
   ${Object.entries(G).map(([h,ks])=>`<h2>${h}</h2><div class="ctl">${ctls('p-',PSPEC(k),t.patch.p,ks)}</div>`).join('')}
   <h2>Keep this sound</h2><div class="row"><input id="pname" class="in grow" maxlength="30" placeholder="Patch name" aria-label="Patch name">${btn('savep','Save')}${own.includes(t.patch.name)?btn('delp','Delete'):''}</div>`},
 Effects(){return`<h2 style="margin-top:0">${TR[ui.k][0]} track</h2><div class="ctl">${ctls('c-',CP,S.tracks[ui.k].fx,ui.k?undefined:Object.keys(CP).filter(x=>x!=='duck'))}</div>

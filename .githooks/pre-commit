@@ -1,9 +1,11 @@
 #!/bin/sh
 # When the app changes, stamp the build time shown in the Menu, and the ?v= on
-# each file so browsers fetch the new ones together.
-git diff --cached --quiet -- index.html css js && exit 0
+# each file so browsers fetch the new ones together. Both layouts get the same stamp.
+git diff --cached --quiet -- index.html zoom.html css js && exit 0
 now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 tag=$(echo "$now" | tr -d ':-')
-perl -pi -e "s/^const BUILT='[^']*'/const BUILT='$now'/; s/\?v=\w+\"/?v=$tag\"/" index.html
-grep -q "^const BUILT='$now'" index.html || { echo "pre-commit: could not stamp BUILT in index.html" >&2; exit 1; }
-git add index.html
+for page in index.html zoom.html; do
+  perl -pi -e "s/^const BUILT='[^']*'/const BUILT='$now'/; s/\?v=\w+\"/?v=$tag\"/" $page
+  grep -q "^const BUILT='$now'" $page || { echo "pre-commit: could not stamp BUILT in $page" >&2; exit 1; }
+  git add $page
+done

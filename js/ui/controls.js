@@ -14,12 +14,12 @@ document.addEventListener('change',e=>{sliding=null;const el=e.target,r=reg[el.i
   if(el.id==='tpl'&&el.value!=='cus'){edit();const g=S.grooves[ui.g],n=el.value.slice(2);if(el.value[0]==='u')g.cus={n,u:1,...fixT(userG[n])};else{g.tpl=n;delete g.cus}draw()}
   if(el.id.startsWith('asg')){edit();S.tracks[+el.id.slice(3)].g=+el.value}
   if(el.id==='patch')loadPatch(el.value);
-  if(el.id==='kit'&&KITS[el.value]){const n=el.value;edit();KITS[n].forEach((q,k)=>S.tracks[k].patch=kitPatch(k,q));draw();prep();hear(ui.k);say(n+' kit loaded on all six drum tracks')}});
+  if(el.id==='kit'&&KITS[el.value])loadKit(el.value)});
 /* Sliders: .rs takes the pointer, because a native slider jumps on touch, before we know if it is a scroll.
    A touch picks one job and keeps it: sideways first moves the slider, up or down first scrolls.
    A tap jumps there on release, unless it only stopped a page that was still gliding. */
 let sd1=null,lastScroll=0,lastTap=[0,''];
-$('panel').addEventListener('scroll',()=>lastScroll=performance.now(),{passive:true});
+$('panel').addEventListener('scroll',()=>lastScroll=performance.now(),{passive:true,capture:true});
 const setR=(el,q,type='input')=>{el.value=q;el.dispatchEvent(new Event(type,{bubbles:true}))};
 $('panel').addEventListener('pointerdown',e=>{const w=e.target.closest('.rs');if(!w||sd1||e.button)return;const el=w.firstChild,b=w.getBoundingClientRect(),W=b.width-22,at=clamp((e.clientX-b.left-11)/W,0,1);
   sd1={el,W,at:Math.abs(at-el.value)*W>11&&performance.now()-lastScroll>120?at:null,id:e.pointerId,x:e.clientX,y:e.clientY,q:+el.value,q0:+el.value,m:null};

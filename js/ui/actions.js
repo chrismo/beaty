@@ -1,11 +1,7 @@
-// Drawing the screen, and what each button does.
-function pads(){const p=pat(),k=ui.k;document.querySelectorAll('.pad').forEach((b,i)=>{const x=p.s[k][cell(i)];b.innerHTML=x?`<i style="--v:${x.v}"></i>${k>5?`<b>${nn(k,x.n[0])}${x.n.length>1?'+'+(x.n.length-1):''}</b>`:''}`:'';b.classList.toggle('sel',k>5&&ui.sel===cell(i));b.setAttribute('aria-pressed',!!x);b.setAttribute('aria-label','Step '+(i+1)+(x?', velocity '+pct(x.v):', off'))})}
-function chips(){$('trk').innerHTML=TR.map(([n],k)=>`<button data-t="${k}" aria-pressed="${k===ui.k}" class="${heard(k)?'':'mute'}">${n}</button>`).join('');
-  $('pats').innerHTML=['A','B','C','D'].map((n,i)=>`<button data-p="${i}" aria-pressed="${i===S.cur}" aria-label="Pattern ${n}" class="grow">${n}</button>`).join('')}
-function draw(){for(const k in reg)delete reg[k];const y=$('panel').scrollTop;ui.bar=Math.min(ui.bar,pat().bars-1);chips();$('panel').innerHTML=PANEL[ui.tab]();if(ui.tab==='Steps')pads();if(ui.tab==='Groove')graph();$('panel').scrollTop=y;
-  $('tabs').innerHTML=Object.keys(PANEL).map(t=>`<button role="tab" data-tab="${t}" aria-selected="${t===ui.tab}">${t}</button>`).join('');$('bpm').value=S.bpm;$('name').textContent=S.name;hist()}
+// What each button does, whichever layout it is in.
 function loadPatch(v){const i=v.indexOf('|'),cat=v.slice(0,i),n=v.slice(i+1),src=cat==='user'?userP[n]?.p:PRE[cat]?.[n];if(!src)return;edit();S.tracks[ui.k].patch={name:n,cat,p:full(PSPEC(ui.k),src)};save();draw();hear(ui.k)}
 
+function loadKit(n){edit();KITS[n].forEach((q,k)=>S.tracks[k].patch=kitPatch(k,q));if(eng)eng.sync(S);draw();prep();hear(ui.k);say(n+' kit loaded on all six drum tracks')}
 const ACT={
 bar(b){ui.bar=+b;ui.sel=-1},
 longer(){edit();const p=pat(),n=p.bars*16;p.s.forEach(r=>{for(let i=0;i<n;i++)r[n+i]=copy(r[i])});p.bars*=2;say(p.bars+' bars, copied from the first '+p.bars/2)},

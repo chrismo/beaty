@@ -13,7 +13,7 @@ function frame(){requestAnimationFrame(frame);if(!W||document.hidden)return;
   cx.save();
   for(let k=0;k<8;k++){const y=T0+lh*k,sel=k===ui.k,on=heard(k);cx.globalAlpha=on?1:.3;if(sel){cx.fillStyle='#ffffff14';cx.fillRect(0,y,W,lh)}
     cx.fillStyle=sel?'#fff':'#a9b8ff';cx.fillText(TR[k][0],0,y+lh/2+1);
-    for(let i=view-2;i<=view+z+1;i++){const x=row[k][((i%len)+len)%len];if(!x)continue;const f=feel(k,i),x0=X(i),x1=X(i+f.t);if(x1<L||x1>W)continue;
+    for(let i=view-2;i<=view+z+1;i++){const x=row[k][((i%len)+len)%len];if(!x)continue;const f=feel(k,i);f.t+=x.o||0;const x0=X(i),x1=X(i+f.t);if(x1<L||x1>W)continue;
       const v=clamp(x.v*f.v,.05,1),bh=Math.max(3,(lh-3)*v),lit=same&&lp>=i+f.t&&lp<i+f.t+.7,c=lit?'#fff':sel?'#ff6b4a':'#8fa3ff';
       cx.fillStyle=c;if(k>5){cx.globalAlpha=(on?1:.3)*.35;const e=Math.min(W,x1+x.l*f.l*w-2);cx.fillRect(x1,y+lh/2-2,Math.max(0,e-x1),4);cx.globalAlpha=on?1:.3}
       if(Math.abs(x1-x0)>2){cx.globalAlpha=(on?1:.3)*.6;cx.fillRect(Math.min(x0,x1),y+lh/2-.5,Math.abs(x1-x0),1);cx.globalAlpha=on?1:.3}

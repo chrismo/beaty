@@ -17,11 +17,11 @@ function tick(){
   // Strong grooves can push a step past its neighbour, so look a few steps ahead and play in time order.
   for(let k=0;k<8;k++)for(let guard=0;guard<256;guard++){
     let any=false;
-    for(let i=ptr[k],to=i+3;i<to;i++){
+    for(let i=ptr[k],to=i+5;i<to;i++){
       if(done[k].has(i))continue;
-      const f=feel(k,i),t=aT+(i+f.t-aS)*d;
+      const g=segAt(i),p=S.pats[g.pat],x=p.s[k][(i-g.from)%(p.bars*16)],f=feel(k,i),t=aT+(i+f.t+(x?.o||0)-aS)*d;
       if(t-f.r*d>now+.11)continue;
-      any=true;done[k].add(i);const g=segAt(i),p=S.pats[g.pat],x=p.s[k][(i-g.from)%(p.bars*16)];
+      any=true;done[k].add(i);
       if(x&&heard(k)&&t>=now-.15)q.push([Math.max(now+.002,t+(Math.random()*2-1)*f.r*d),k,x,f]);
     }
     while(done[k].delete(ptr[k]))ptr[k]++;
@@ -33,7 +33,7 @@ function tick(){
 function play(){
   audio();if(playing)return stop();
   playing=true;segs=[{from:0,pat:S.cur}];ptr=Array(8).fill(0);done=ptr.map(()=>new Set());aS=0;
-  const early=Math.max(0,...TR.map((_,k)=>{const f=feel(k,0);return f.r-f.t}));aT=ctx.currentTime+.08+early*sd();
+  const early=Math.max(0,...TR.map((_,k)=>{const f=feel(k,0);return f.r-f.t-(S.pats[S.cur].s[k][0]?.o||0)}));aT=ctx.currentTime+.08+early*sd();
   $('play').innerHTML='<svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg>';$('play').setAttribute('aria-label','Stop');tick();
 }
 function stop(){playing=false;flash=[];const t=ctx.currentTime;for(let k=0;k<8;k++){eng.ch[k].voices.forEach(v=>v.t=Math.min(v.t,t-1));eng.kill(k,t)}
