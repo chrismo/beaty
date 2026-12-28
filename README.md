@@ -59,6 +59,9 @@ the whole screen, so you dive from the groove into a track, a bar and a step.
 the zoom layout reuses in its slide-up panels. `js/zoom/` is what only the zoom
 layout needs. In both, new controls go where the thing they act on is; in the zoom
 layout, a level's main screen only gets what you'd use while the beat is playing.
+A panel opened from a track only changes that track, and what tracks share, such as
+the delay and reverb, is opened from the top level. The exception is shaping a groove
+other tracks use, where the panel says which ones.
 
 | What | Where |
 | --- | --- |
