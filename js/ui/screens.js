@@ -12,9 +12,7 @@ const PANEL={
 Steps(){const k=ui.k,p=pat(),x=ui.sel>=0?p.s[k][ui.sel]:null;
   let h=`<div class="row wrap">${[...Array(p.bars)].map((_,b)=>btn('bar:'+b,p.bars>1?'Bar '+(b+1):'1 bar',b===ui.bar)).join('')}<span class="grow"></span>${p.bars<4?btn('longer','Longer'):''}${p.bars>1?btn('shorter','Shorter'):''}</div>
   <div class="pads st">${[...Array(16)].map((_,i)=>`<button class="pad" data-s="${i}"></button>`).join('')}</div>`;
-  if(k>5){const n=SCALES[S.scale].length,row=Math.min(8,n+1),base=ui.oct*n,c=x?x.n:ui.last[k];
-    h+=`<div class="row fit">${btn('oct:-1','Oct −',undefined,ui.oct<=-1?'disabled':'')}${btn('oct:1','Oct +',undefined,ui.oct>=2?'disabled':'')}${k===7?['Note','Triad','Seventh'].map(m=>btn('chord:'+m,m==='Seventh'?'7th':m,ui.chord===m)).join(''):''}</div>
-    <div class="pads keys">${[...Array(16)].map((_,i)=>{const d=base+(i<8?i+8:i-8);return btn('note:'+d,nn(k,d),c.includes(d),((d%n)+n)%n===0?'class="root"':'')}).join('')}</div>`;
+  if(k>5){h+=keyboard(k,x);
     h+=x?`<div class="ctl">${ctl('len',{l:'Note length',min:1,max:16,int:1,d:1,f:v=>v+(v===1?' step':' steps')},x,'l')}${ctl('vel',N('Velocity',.05,1,.8),x,'v',()=>pads())}</div>`:'<p>Tap a step to add a note, then pick its pitch here. Tap it again to remove it.</p>'}
   else h+='<p>Tap a step to switch it. Drag up or down for velocity, sideways to paint.</p>';
   return h+`<div class="row wrap">${btn('shift:-1','Shift left')}${btn('shift:1','Shift right')}${btn('clear','Clear track')}${btn('copy','Copy pattern')}${btn('paste','Paste',undefined,ui.clip?'':'disabled')}</div>`},

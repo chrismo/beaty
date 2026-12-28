@@ -10,7 +10,7 @@ function fix(o){
   d.name=str(o.name,d.name);d.bpm=Math.round(num(o.bpm,50,200,96));d.cur=Math.round(num(o.cur,0,3,0));d.root=Math.round(num(o.root,0,11,9));
   if(Object.hasOwn(SCALES,o.scale))d.scale=o.scale;
   d.tracks.forEach((t,k)=>{const s=o.tracks[k]||{};if(s.patch)t.patch={name:str(s.patch.name,'Patch').replace(' (recorded)',' (sampled)'),...(s.patch.cat==='user'||Object.hasOwn(PRE,s.patch.cat)?{cat:s.patch.cat}:{}),p:full(PSPEC(k),older(k,s.patch))};t.vol=num(s.vol,0,1,t.vol);t.pan=num(s.pan,-1,1,0);t.mute=!!s.mute;t.solo=!!s.solo;t.g=Math.round(num(s.g,-1,3,0));t.fx=full(CP,s.fx||{})});
-  d.pats.forEach((p,i)=>{const s=o.pats[i]||{};p.bars=[1,2,4].includes(s.bars)?s.bars:1;p.s.forEach((r,k)=>{const a=s.s?.[k]||[];for(let j=0;j<64;j++){const x=a[j];if(!x)continue;r[j]={v:num(x.v,.05,1,.8),...(x.o?{o:num(x.o,-.5,.5,0)}:{})};if(k>5){r[j].n=(Array.isArray(x.n)?x.n:[0]).slice(0,5).map(n=>Math.round(num(n,-14,28,0)));r[j].l=num(x.l,1,16,1)}}})});
+  d.pats.forEach((p,i)=>{const s=o.pats[i]||{};p.bars=[1,2,4].includes(s.bars)?s.bars:1;p.s.forEach((r,k)=>{const a=s.s?.[k]||[];for(let j=0;j<64;j++){const x=a[j];if(!x)continue;r[j]={v:num(x.v,.05,1,.8),...(x.o?{o:num(x.o,-.5,.5,0)}:{})};if(k>5){r[j].n=(Array.isArray(x.n)?x.n:[0]).slice(0,5).map(n=>fixNote(n,d.scale));r[j].l=num(x.l,1,16,1)}}})});
   d.grooves.forEach((g,i)=>{const s=o.grooves?.[i]||{};Object.assign(g,full(GP,s));if(Object.hasOwn(TPL,s.tpl))g.tpl=s.tpl;if(s.cus&&typeof s.cus==='object')g.cus={n:str(s.cus.n,'My template'),...fixT(s.cus),...(s.cus.e?{e:1}:{}),...(s.cus.u?{u:1}:{})}});
   d.fx=full(XP,o.fx||{});return d;
 }
@@ -20,7 +20,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem('groovebox.'+k))}cat
 let userP=LS.get('patches')||{};if(typeof userP!=='object'||Array.isArray(userP))userP={};
 let userG=LS.get('grooves')||{};if(typeof userG!=='object'||Array.isArray(userG))userG={};
 const songs=()=>{const a=LS.get('songs');return Array.isArray(a)?a:[]};
-const ui={k:0,tab:'Steps',bar:0,sel:-1,g:0,zoom:16,chord:'Note',gs:-1,last:{6:[0],7:[0,2,4]},straight:false,oct:0,clip:null};
+const ui={k:0,tab:'Steps',bar:0,sel:-1,g:0,zoom:16,chord:'Note',gs:-1,last:{6:[0],7:[0,2,4]},straight:false,clip:null};
 let U=[],Y=[],saveT;
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>LS.set('now',S),400);prep()};
 const flush=()=>{clearTimeout(saveT);LS.set('now',S)};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});

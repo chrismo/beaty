@@ -22,4 +22,4 @@ $('dlg').onclick=async e=>{if(e.target===$('dlg'))return $('dlg').close();const 
   if(m==='share'){let t=await encode();if(self===top)t=location.href.replace(/#.*/,'')+'#g='+t;$('code').value=t;try{await navigator.clipboard.writeText(t);say('Copied')}catch{$('code').select();say('Select the text and copy it')}}
   if(m==='paste')try{go(await decode($('code').value));say('Loaded '+S.name)}catch{say('That is not a groove code')}};
 $('dlg').addEventListener('change',e=>{if(e.target.id==='root'){edit();S.root=+e.target.value;draw()}
-  if(e.target.id==='scale'){edit();const old=copy(S);S.scale=e.target.value;if(SCALES[old.scale].length!==SCALES[S.scale].length){const near=(k,m)=>{let b=0;for(let d=-24;d<=48;d++)if(Math.abs(midi(k,d)-m)<Math.abs(midi(k,b)-m))b=d;return b};for(const p of S.pats)for(const k of[6,7])for(const x of p.s[k])if(x)x.n=[...new Set(x.n.map(d=>near(k,midi(k,d,old))))]}ui.last={6:[0],7:[0,2,4]};draw()}});
+  if(e.target.id==='scale'){edit();setScale(e.target.value);ui.last={6:[0],7:[0,2,4]};draw()}});

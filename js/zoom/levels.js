@@ -13,8 +13,7 @@ const LEV=[null,
   `<div class="row">${shifts()}${btn('copy','Copy')}${btn('paste','Paste',undefined,ui.clipBar?'':'disabled')}</div>${btn('lv:3','Open step '+(ui.st+1))}
   <p>Tap a step to switch it, drag up or down for volume, or drag across to paint. Hold one to open it.</p>`]},
 ()=>{const z=note(),k=ui.k;let h='';if(z){h=pic('p3',PIC.step());
-  if(tonal(k)){const n=SCALES[S.scale].length,base=ui.oct*n;h+=`<div class="row">${btn('oct:-1','Oct −',undefined,ui.oct<=-1?'disabled':'')}${btn('oct:1','Oct +',undefined,ui.oct>=2?'disabled':'')}${k===7?['Note','Triad','Seventh'].map(m=>btn('chord:'+m,m==='Seventh'?'7th':m,ui.chord===m)).join(''):''}</div>
-    <div class="pads keys">${[...Array(16)].map((_,i)=>{const d=base+(i<8?i+8:i-8);return btn('note:'+d,nn(k,d),z.n.includes(d),((d%n)+n)%n===0?'class="root"':'')}).join('')}</div><div class="ctl one">${ctl('n-l',{l:'Note length',min:1,max:16,int:1,d:1,f:v=>v+(v===1?' step':' steps')},z,'l')}</div>`}
+  if(tonal(k))h+=keyboard(k,z)+`<div class="ctl one">${ctl('n-l',{l:'Note length',min:1,max:16,int:1,d:1,f:v=>v+(v===1?' step':' steps')},z,'l')}</div>`;
   h+=`<div class="row">${btn('hearstep','Hear')}${btn('toggle','Remove')}</div><p>Drag the bar: up for louder, sideways to play early or late.${feel(k,at()).t?' The faint bar is where the track’s groove moves it.':''}</p>`}
   else h=btn('toggle',tonal(k)?'Add a note':'Add a hit')+'<p>Nothing on this step yet. Slide along the row above to pick another.</p>';
   return[arrows('st:-1','st:1',`<b>Step ${ui.st+1}</b>`),h]}];
@@ -23,7 +22,7 @@ let shown='';
 function panel(){const F=$('focus');for(const k in reg)if(/^[tn]-/.test(k))delete reg[k];
   if(!ui.lv){F.innerHTML='';shown='';return}const s=F.querySelector('.pn')?.scrollTop||0,[a,b]=LEV[ui.lv](),key=[ui.lv,ui.k,ui.bar].join();
   F.style.top=ui.k*STRIP+'px';F.style.height=H-7*STRIP+'px';F.innerHTML=`<div class="fh">${a}</div><div style="flex:none;height:${cellH()+4}px"></div><div class="pn">${b}</div>`;
-  F.classList.remove('enter');if(key!==shown){void F.offsetWidth;F.classList.add('enter')}else F.querySelector('.pn').scrollTop=s;shown=key;for(const id of['p1','p2','p3'])paint(id);
+  F.classList.remove('enter');if(key!==shown){void F.offsetWidth;F.classList.add('enter')}else F.querySelector('.pn').scrollTop=s;shown=key;for(const id of['p1','p2','p3'])paint(id);placeKeys();
   if(ui.lv===1&&S.tracks[ui.k].patch.p.smp){const k=ui.k;prep(k).then(()=>{if(ui.lv===1&&ui.k===k)paint('p1')})}}
 function dock(){$('dock').className=ui.lv?'off':'';$('dock').inert=!!ui.lv;$('pats').innerHTML=['A','B','C','D'].map((n,i)=>btn('pat:'+i,n,i===S.cur,`aria-label="Pattern ${n}"`)).join('')+btn('sheet:pattern',pat().bars+(pat().bars>1?' bars':' bar'));
   $('mixb').setAttribute('aria-pressed',ui.mix);$('hint').innerHTML=ui.mix?`<div class="ctl one">${ctl('x-vol',XP.vol,S.fx,'vol')}</div>`:'<p>Tap a track to dive in, or spread two fingers on it. Pinch to come back out.</p>'}

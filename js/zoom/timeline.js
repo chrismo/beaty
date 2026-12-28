@@ -47,7 +47,7 @@ function lane(k,now,here,fr){const[y,h,f,g]=C.l.subarray(k*4,k*4+4),P=pat(),n=P.
   cx.save();cx.beginPath();cx.rect(0,y,W,h+.5);cx.clip();
   cx.fillStyle=mixC(k===slideK?BLUE:k%2?NAVY2:NAVY,BLUE,f);cx.fillRect(0,y,W,h+1);
   if(ui.mix){cx.fillStyle=C1.bg;cx.fillRect(72,y+4,(W-176)*T.vol,h-8);cx.fillStyle='#fff';cx.fillRect(72+(W-176)*T.vol-2,y+4,3,h-8)}
-  let lo=99,hi=-99;if(tonal(k)){for(let i=0;i<n;i++)if(r[i])for(const d of r[i].n){lo=Math.min(lo,d);hi=Math.max(hi,d)}if(hi-lo<4){const m=(hi+lo)/2;lo=m-2;hi=m+2}}
+  let lo=99,hi=-99;if(tonal(k)){for(let i=0;i<n;i++)if(r[i])for(const n of r[i].n){const d=rung(n);lo=Math.min(lo,d);hi=Math.max(hi,d)}if(hi-lo<4){const m=(hi+lo)/2;lo=m-2;hi=m+2}}
   for(let i=0;i<n;i++){const a=o+i*4,x=c[a],cy=c[a+1],w=c[a+2],ch=c[a+3];if(x>W||x+w<0)continue;
     if(g>.02){cx.globalAlpha=g;cx.fillStyle=i%4?C1.key:C1.beat;const m=Math.min(3,w*.08);cx.beginPath();cx.roundRect(x+m,cy,w-2*m,ch,Math.min(7,w*.2));cx.fill();
       if(i===here){cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke()}
@@ -58,7 +58,7 @@ function lane(k,now,here,fr){const[y,h,f,g]=C.l.subarray(k*4,k*4+4),P=pat(),n=P.
     cx.globalAlpha=(on?1:.3)*(h<30?.85:1);cx.fillStyle=now1?mixC([255,255,255],[255,107,74],hot):'#fff';
     if(!tonal(k)){const nh=Math.max(3,ch*.9*v/1.1);cx.beginPath();cx.roundRect(nx,cy+ch-nh,nw,nh,Math.min(4,nw/3));cx.fill()}
     else{const nh=clamp(ch*.13,2.5,11),room=ui.lv===2&&f?(cols()-(i%cols()))*w:1e9,tail=Math.min(z.l*q.l*w*.94,room-w*.2*g-off);
-      for(const d of z.n){const ny=cy+ch*.04+(1-(d-lo)/(hi-lo||1))*(ch*(1-.3*g*(w>30?1:0))-nh-ch*.08),al=cx.globalAlpha;cx.globalAlpha=al*.4;cx.fillRect(nx,ny,Math.max(nw,tail),nh);cx.globalAlpha=al*(.35+.65*v/1.1);cx.beginPath();cx.roundRect(nx,ny,nw,nh,2);cx.fill();cx.globalAlpha=al}
+      for(const n of z.n){const d=rung(n),ny=cy+ch*.04+(1-(d-lo)/(hi-lo||1))*(ch*(1-.3*g*(w>30?1:0))-nh-ch*.08),al=cx.globalAlpha;cx.globalAlpha=al*.4;cx.fillRect(nx,ny,Math.max(nw,tail),nh);cx.globalAlpha=al*(.35+.65*v/1.1);cx.beginPath();cx.roundRect(nx,ny,nw,nh,2);cx.fill();cx.globalAlpha=al}
       if(g>.5&&w>30&&ch>45){cx.globalAlpha=(g-.5)*2;cx.fillStyle='#fff';cx.font='800 14px Archivo,sans-serif';cx.textAlign='center';cx.fillText(nn(k,z.n[0])+(z.n.length>1?'+'+(z.n.length-1):''),x+w/2,cy+ch-7);cx.textAlign='left'}}}
   if(here>=0&&g<.5){const a=o+here*4;cx.globalAlpha=1-g*2;cx.fillStyle='#ff6b4a';cx.fillRect(c[a]+fr*c[a+2]-1,y,2,f>.5?TOP+c[a+3]+4:h)}
   // name column, over anything that slid beneath it

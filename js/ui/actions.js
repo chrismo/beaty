@@ -10,11 +10,11 @@ shift(d){edit();const r=pat().s[ui.k],n=pat().bars*16,a=r.slice(0,n);a.forEach((
 clear(){edit();pat().s[ui.k].fill(null);ui.sel=-1},
 copy(){ui.clip=copy(pat());say('Pattern copied. Pick another letter, then Paste.')},
 paste(){edit();S.pats[S.cur]=copy(ui.clip);ui.sel=-1},
-oct(d){ui.oct=clamp(ui.oct+ +d,-1,2)},
+oct(d){moveKeys(+d);return true},
 chord(m){ui.chord=m},
-note(d){d=+d;const k=ui.k,x=ui.sel>=0?pat().s[k][ui.sel]:null,cr=S.scale==='Chromatic';let n;
-  if(k===6)n=[d];else if(ui.chord==='Triad')n=cr?[d,d+3,d+7]:[d,d+2,d+4];else if(ui.chord==='Seventh')n=cr?[d,d+3,d+7,d+10]:[d,d+2,d+4,d+6];
-  else{const c=x?x.n:[];n=c.includes(d)?c.filter(q=>q!==d):[...c,d].slice(-5);n.sort((a,b)=>a-b);if(!n.length)n=[d]}
+note(d){d=+d;const k=ui.k,x=ui.sel>=0?pat().s[k][ui.sel]:null;let n;
+  if(k===6)n=[d];else if(ui.chord!=='Note')n=chordOn(d,ui.chord);
+  else{const c=x?x.n:[],same=q=>semi(q)===semi(d);n=c.some(same)?c.filter(q=>!same(q)):[...c,d].slice(-5);n.sort(byPitch);if(!n.length)n=[d]}
   if(x){edit();x.n=n}ui.last[k]=n.slice();hear(k,{v:x?.v||.8,n,l:2})},
 g(i){ui.g=+i;ui.gs=-1},
 greset(){edit();const g=S.grooves[ui.g],n=g.cus?.n;if(g.cus?.u&&Object.hasOwn(userG,n))g.cus={n,u:1,...fixT(userG[n])};else delete g.cus},

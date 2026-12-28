@@ -72,6 +72,8 @@ layout, a level's main screen only gets what you'd use while the beat is playing
 | Scheduling | `tick()` and `play()` in `core/transport.js` |
 | Screens | `PANEL` in `ui/screens.js`, and what buttons do in `ui/actions.js` |
 | Sliders that don't fight scrolling | `ui/controls.js` |
+| Notes, scales and chord types | `js/core/notes.js` |
+| The piano keyboard | `js/ui/keyboard.js` |
 | Zoom levels and what each one offers | `LEV` and `SHEET` in `zoom/levels.js` |
 | Zoom drawing, pinching and tapping | `place()`, `lane()` and `hit()` in `zoom/timeline.js` |
 

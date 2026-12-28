@@ -30,4 +30,3 @@ function feelG(g,i){
   const j=((i%16)+16)%16,tp=tplOf(g);
   return{t:tp.t[j]*g.amt*g.tm+(j%2?2*g.sh/100-1:0)+g.sl/240,v:1+(tp.v[j]-1)*g.amt*g.ve,l:1+(tp.l[j]-1)*g.amt*g.le,r:g.rn*g.amt*.15};
 }
-const midi=(k,d,st=S)=>{const sc=SCALES[st.scale],o=Math.floor(d/sc.length);return(k===6?36:60)+st.root-(st.root>6?12:0)+12*o+sc[d-o*sc.length]};
