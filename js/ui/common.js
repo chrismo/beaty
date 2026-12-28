@@ -7,3 +7,5 @@ function load(s){const b=S.bpm;S=s;const nb=S.bpm;S.bpm=b;setBpm(nb);if(playing&
 addEventListener('keydown',e=>{if($('dlg').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;if(e.code==='Space'){e.preventDefault();play()}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}});
 addEventListener('keyup',e=>{if(e.code==='Space'&&e.target.tagName==='BUTTON')e.preventDefault()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
+// a menu keeps its focus ring after a tap, which looks like a choice, so only show it for keyboards
+addEventListener('pointerdown',()=>document.documentElement.setAttribute('data-touch',''),true);addEventListener('keydown',()=>document.documentElement.removeAttribute('data-touch'),true);

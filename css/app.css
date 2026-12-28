@@ -12,6 +12,7 @@ button{cursor:pointer;font-weight:600;white-space:nowrap}.fit button{flex:1;padd
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.4}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
+[data-touch] select:focus-visible{outline:none}
 [aria-pressed=true],[aria-selected=true]{background:var(--pad);color:var(--dark)}
 .row{display:flex;gap:6px;align-items:center}.row.wrap{flex-wrap:wrap}
 .grow{flex:1}

@@ -11,7 +11,7 @@ clear(){edit();pat().s[ui.k].fill(null);ui.sel=-1},
 copy(){ui.clip=copy(pat());say('Pattern copied. Pick another letter, then Paste.')},
 paste(){edit();S.pats[S.cur]=copy(ui.clip);ui.sel=-1},
 oct(d){moveKeys(+d);return true},
-chord(m){ui.chord=m},
+chord(m){setChord(m)},
 note(d){d=+d;const k=ui.k,x=ui.sel>=0?pat().s[k][ui.sel]:null;let n;
   if(k===6)n=[d];else if(ui.chord!=='Note')n=chordOn(d,ui.chord);
   else{const c=x?x.n:[],same=q=>semi(q)===semi(d);n=c.some(same)?c.filter(q=>!same(q)):[...c,d].slice(-5);n.sort(byPitch);if(!n.length)n=[d]}
