@@ -23,5 +23,5 @@ four seconds with a fade.
 ## Adding a sound
 
 Add the file here and a line at the **end** of `DR` (drums) or `TN` (tones) in
-`index.html`. Saved and shared grooves store a position in those lists, so
+`js/core/sounds.js`. Saved and shared grooves store a position in those lists, so
 reordering or removing a line changes what existing grooves play.

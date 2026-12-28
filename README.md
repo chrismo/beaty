@@ -4,7 +4,7 @@ A mobile-first groove builder: a step sequencer with groove channels in the
 style of Reason's ReGroove mixer, editable drum and synth patches, effects and
 a mixer.
 
-The app is one file, `index.html`, using plain Web Audio, with no dependencies
+The app is a page and a few small scripts using plain Web Audio, with no dependencies
 and no build step. Synthesised patches need nothing else. Sampled drums, basses
 and keys come from `samples/` and are fetched the first time a patch uses them.
 
@@ -19,8 +19,8 @@ Grooves and patches are saved in the browser's local storage. Menu → Copy link
 puts the whole groove in the URL after `#g=`.
 
 The Menu shows the date and time of the version you have loaded. A git hook
-stamps it on each commit that touches `index.html`. Turn the hook on once per
-clone:
+stamps it on each commit that changes the app, along with the `?v=` on each file
+so browsers never mix old and new ones. Turn the hook on once per clone:
 
     git config core.hooksPath .githooks
 
@@ -51,17 +51,28 @@ a tiny delay, so all tracks have to share it or the groove would smear.
 
 ## Finding your way around the code
 
-| What | Where in `index.html` |
+`js/core/` is the groovebox itself and `js/ui/` is the screens. A second set of
+screens can reuse everything in `core`.
+
+| What | Where |
 | --- | --- |
-| Samples and whole kits | `DR`, `TN` and `KITS`; sources and licences in [samples/README.md](samples/README.md) |
-| Drum and synth patches | `PRE`, with parameters in `DP` and `SP` |
-| Groove templates | `TPL` |
-| Extra waveforms (organ, tine, vocal, pulse) | `HARM` |
-| Starter grooves | `STARTERS` |
-| Sound engine and effects | `class Engine` |
-| Scheduling | `tick()` and `play()` |
-| Screens | `PANEL` |
-| Loading saved or shared grooves safely | `fix()` |
+| Samples and whole kits | `DR`, `TN` and `KITS` in `core/sounds.js`; sources and licences in [samples/README.md](samples/README.md) |
+| Drum and synth patches | `PRE` in `core/sounds.js`, with parameters in `DP` and `SP` |
+| Extra waveforms (organ, tine, vocal, pulse) | `HARM` in `core/sounds.js` |
+| Groove templates and timing | `TPL` and `feel()` in `core/groove.js` |
+| Starter grooves | `STARTERS` in `core/starters.js` |
+| Loading saved or shared grooves safely | `fix()` in `core/state.js` |
+| Sound engine and effects | `class Engine` in `core/engine.js` |
+| Scheduling | `tick()` and `play()` in `core/transport.js` |
+| Screens | `PANEL` in `ui/screens.js`, and what buttons do in `ui/actions.js` |
+| Sliders that don't fight scrolling | `ui/controls.js` |
+
+There is no build step. These are plain scripts, not modules, so the page still
+opens straight from a file. They share one set of names, and `index.html` loads
+them in order: `state.js` builds a starter groove as it loads, so everything it
+needs comes first. `core` still touches the page in a few places (the Play, tempo, Undo
+and Redo controls, the message box, `draw()` and `marks()`), so other screens
+need to provide those.
 
 ## To do
 
